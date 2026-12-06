@@ -398,6 +398,18 @@ MODULE MOD_Namelist
    character(len=256) :: DEF_file_snowoptics  = 'null'
    character(len=256) :: DEF_file_snowaging   = 'null'
 
+   ! .true. for running land ice part of SNICAR model          +CAW
+   logical :: use_snicar_lndice               = .true.
+
+   ! .true. for read Greenland bare ice physical properties    +CAW
+   logical :: DEF_GrIS_Readin                 = .true.
+
+   ! .true. for using algae concentration of SNICAR model      +ALG
+   logical :: use_snicar_algae                = .false.
+
+   ! Greenland bare ice physical properties file               +CAW
+   character(len=256) :: DEF_file_icephyprop  = 'null'
+
    ! ----- Hyperspectral related -----
    logical :: DEF_HighResSoil                      = .true.
    logical :: DEF_HighResVeg                       = .true.
@@ -417,6 +429,10 @@ MODULE MOD_Namelist
 
    ! .true. Read aerosol deposition climatology data or .false. yearly changed
    logical :: DEF_Aerosol_Clim                = .false.
+
+   ! aerosol deposition data source: 'WACCM' (default, 4 dust bins) or
+   ! 'MERRA2' (MERRA-2 reanalysis, 5 dust bins incl. dust05; dust05=0 for WACCM)
+   CHARACTER(len=256) :: DEF_Aerosol_DepSource = 'WACCM'
 
    ! ----- Atmospheric Nitrogen Deposition -----
    !add by Fang Shang @ pku 2023/08
@@ -689,6 +705,11 @@ MODULE MOD_Namelist
       logical :: scv                              = .true.
       logical :: snowdp                           = .true.
       logical :: fsno                             = .true.
+      logical :: bbl_eff_rad                      = .true. !+CAW
+      logical :: ice_density                      = .true. !+CAW
+      logical :: lnd_ice_bc                       = .true. !+CAW
+      logical :: albice                           = .true. !+CAW
+      logical :: bare_ice_flg                     = .true. !+CAW
       logical :: frcsat                           = .true.
       logical :: sigf                             = .true.
       logical :: green                            = .true.
@@ -1386,8 +1407,12 @@ CONTAINS
       DEF_USE_OZONESTRESS,                     &
       DEF_USE_OZONEDATA,                       &
       DEF_USE_SNICAR,                          &
+      use_snicar_lndice,                       &  !+CAW
+      DEF_GrIS_Readin,                         &  !+CAW
+      use_snicar_algae,                        &  !+ALG
       DEF_Aerosol_Readin,                      &
       DEF_Aerosol_Clim,                        &
+      DEF_Aerosol_DepSource,                   &
       DEF_USE_SatelliteEmissivity,             &
       DEF_USE_EstimatedRiverDepth,             &
       DEF_Reservoir_Method,                    &
@@ -1441,6 +1466,7 @@ CONTAINS
       DEF_file_WaterTable,                     &
 
       DEF_file_snowoptics,                     &
+      DEF_file_icephyprop,                     &  !+CAW
       DEF_file_snowaging ,                     &
 
       DEF_CaMa_Namelist,                       &
@@ -1759,8 +1785,20 @@ CONTAINS
 
 ! ----- SNICAR model ------ Macros&Namelist conflicts and dependency management
 
-         DEF_file_snowoptics = trim(DEF_dir_runtime)//'/snicar/snicar_optics_5bnd_mam_c211006.nc'
+         ! dust05: optics table with dust05 (10-100 um) properties added
+         ! (ext_cff_mss/ss_alb/asm_prm_dust05, mean of sah dir/dif mlw)
+         DEF_file_snowoptics = '/stu01/guosy23/aero_dep/snicar_optics_5bnd_mam_c211006_dust05.nc'
+         DEF_file_icephyprop = '/stu01/guosy23/SNICAR_ADv4_updating/GrIS_iceproperties.nc'          !+CAW
          DEF_file_snowaging  = trim(DEF_dir_runtime)//'/snicar/snicar_drdt_bst_fit_60_c070416.nc'
+
+! ----- Aerosol deposition source check -----
+
+         IF (trim(DEF_Aerosol_DepSource) /= 'WACCM' .and. &
+             trim(DEF_Aerosol_DepSource) /= 'MERRA2') THEN
+            write(*,*) 'Error: DEF_Aerosol_DepSource must be WACCM or MERRA2, got: ', &
+                       trim(DEF_Aerosol_DepSource)
+            CALL CoLM_stop ()
+         ENDIF
 
          IF (.not. DEF_USE_SNICAR) THEN
             IF (DEF_Aerosol_Readin) THEN
@@ -1768,6 +1806,27 @@ CONTAINS
                write(*,*) '                  *****                  '
                write(*,*) 'Warning: DEF_Aerosol_Readin is not needed for DEF_USE_SNICAR off. '
                write(*,*) 'DEF_Aerosol_Readin is set to false automatically.'
+            ENDIF
+
+            IF (DEF_GrIS_Readin) THEN  !+CAW
+               DEF_GrIS_Readin = .false.
+               write(*,*) '                  *****                  '
+               write(*,*) 'Warning: DEF_GrIS_Readin is not needed for DEF_USE_SNICAR off. '
+               write(*,*) 'DEF_GrIS_Readin is set to false automatically.'
+            ENDIF
+
+            IF (use_snicar_lndice) THEN  !+CAW
+               use_snicar_lndice = .false.
+               write(*,*) '                  *****                  '
+               write(*,*) 'Warning: use_snicar_lndice is not needed for DEF_USE_SNICAR off. '
+               write(*,*) 'use_snicar_lndice is set to false automatically.'
+            ENDIF
+
+            IF (use_snicar_algae) THEN  !+ALG
+               use_snicar_algae = .false.
+               write(*,*) '                  *****                  '
+               write(*,*) 'Warning: use_snicar_algae is not needed for DEF_USE_SNICAR off. '
+               write(*,*) 'use_snicar_algae is set to false automatically.'
             ENDIF
          ENDIF
 
@@ -2234,7 +2293,11 @@ ENDIF
       CALL mpi_bcast (DEF_file_WaterTable                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
 
       CALL mpi_bcast (DEF_USE_SNICAR                         ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
+      CALL mpi_bcast (use_snicar_lndice                      ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)  !+CAW
+      CALL mpi_bcast (DEF_GrIS_Readin                        ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)  !+CAW
+      CALL mpi_bcast (use_snicar_algae                       ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)  !+ALG
       CALL mpi_bcast (DEF_file_snowoptics                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
+      CALL mpi_bcast (DEF_file_icephyprop                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)  !+CAW
       CALL mpi_bcast (DEF_file_snowaging                     ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
 
       CALL mpi_bcast (DEF_CaMa_Namelist                      ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
@@ -2263,6 +2326,7 @@ ENDIF
 
       CALL mpi_bcast (DEF_Aerosol_Readin                     ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
       CALL mpi_bcast (DEF_Aerosol_Clim                       ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
+      CALL mpi_bcast (DEF_Aerosol_DepSource                  ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
       CALL mpi_bcast (DEF_USE_SatelliteEmissivity            ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
 
       CALL mpi_bcast (DEF_USE_EstimatedRiverDepth            ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
@@ -2546,6 +2610,11 @@ ENDIF
       CALL sync_hist_vars_one (DEF_hist_vars%scv         , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%snowdp      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%fsno        , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%bbl_eff_rad , set_defaults) !+CAW
+      CALL sync_hist_vars_one (DEF_hist_vars%ice_density , set_defaults) !+CAW
+      CALL sync_hist_vars_one (DEF_hist_vars%lnd_ice_bc  , set_defaults) !+CAW
+      CALL sync_hist_vars_one (DEF_hist_vars%albice      , set_defaults) !+CAW
+      CALL sync_hist_vars_one (DEF_hist_vars%bare_ice_flg, set_defaults) !+CAW
       CALL sync_hist_vars_one (DEF_hist_vars%frcsat      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%sigf        , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%green       , set_defaults)
