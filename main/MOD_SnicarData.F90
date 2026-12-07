@@ -32,13 +32,7 @@ SUBROUTINE init_snicar_data_monthly()
    USE MOD_LandPatch
    IMPLICIT NONE
 
-   !integer, intent(in) :: idate(3)
-   !integer :: itime, year, month, mday
    real(r8), allocatable :: lat(:), lon(:)  
-
-   ! Initial Code
-   !year = idate(1)
-   !CALL julian2monthday(idate(1), idate(2), month, mday)
 
    file_snicar_data = '/stu01/guosy23/SNICAR_ADv4_updating/GrIS_grid_bareiceproperties_v2.nc'
 
@@ -50,11 +44,6 @@ SUBROUTINE init_snicar_data_monthly()
    CALL allocate_block_data  (grid_snicar, f_xy_snicar)
 
    CALL mg2p_snicar%build_arealweighted(grid_snicar, landpatch)
-
-   !IF (allocated(lon)) deallocate(lon)
-   !IF (allocated(lat)) deallocate(lat)
-
-   !CALL update_snicar_data_monthly(idate)
 
 END SUBROUTINE init_snicar_data_monthly
 
@@ -81,8 +70,11 @@ END SUBROUTINE init_snicar_data_monthly
    year = idate(1)
    CALL julian2monthday (idate(1), idate(2), month, mday)
 
-   ! Local Variables
-
+   ! map year/month to record index in GrIS_grid_bareiceproperties_v2.nc (276 records).
+   ! The file spans 1998-2020: 1998-1999 hold the year-2000 values (padding, to keep
+   ! the 2000-onward simulation stable), 2000-2020 are year-varying, and only
+   ! May-Sep contain data (winter is -999, later clamped to defaults 436/753/240).
+   ! Reads use itime-1..itime+1 (3-month slots), hence the clamp to [2,275].
       itime = (max(min(year,2020),1998) - 1998)*12 + month
 
       IF (itime == 1) THEN

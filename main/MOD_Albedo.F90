@@ -229,8 +229,6 @@ CONTAINS
    real(r8) mss_cnc_dst4  ( maxsnl+1:0 )  !mass concentration of dust aerosol species 4 [kg/kg]
    real(r8) mss_cnc_dst5  ( maxsnl+1:0 )  !mass concentration of dust aerosol species 5 [kg/kg]
 
-   integer :: lnd_ice_check   ! +CAW
-
 ! ----------------------------------------------------------------------
 ! 1. Initial set
 ! ----------------------------------------------------------------------
@@ -276,7 +274,6 @@ CONTAINS
       ! ice albedo
       albd_ice (:) = 0.      ! +CAW
       albi_ice (:) = 0.      ! +CAW
-      lnd_ice_check = 0      ! +CAW
 
 IF (patchtype == 0) THEN
 #if (defined LULC_IGBP_PFT || defined LULC_IGBP_PC)
@@ -413,7 +410,7 @@ ENDIF
                  albsno_bc (:,1),albsno_bc (:,2),albsno_oc (:,1),albsno_oc (:,2),&
                  albsno_dst(:,1),albsno_dst(:,2),ssno_lyr(1,1,:),ssno_lyr(2,1,:),&
                  ssno_lyr(1,2,:),ssno_lyr(2,2,:),&
-                 albd_ice(:) ,albi_ice(:) ,bare_ice_flg, bbl_eff_rad, ice_density, lnd_ice_bc, idate, patchtype, lnd_ice_check, cellA_snow, cellA_ice, snowdp)  !+CAW
+                 albd_ice(:) ,albi_ice(:) ,bare_ice_flg, bbl_eff_rad, ice_density, lnd_ice_bc, idate, patchtype, cellA_snow, cellA_ice, snowdp)  !+CAW
 
             ! IF no snow layer exist
             IF (snl == 0) THEN
@@ -1387,7 +1384,7 @@ ENDIF
                           albgrd_bc     ,albgri_bc     ,albgrd_oc     ,albgri_oc     ,&
                           albgrd_dst    ,albgri_dst    ,flx_absdv     ,flx_absdn     ,&
                           flx_absiv     ,flx_absin     ,&
-                          albd_ice, albi_ice, bare_ice_flg, bbl_eff_rad, ice_density, lnd_ice_bc, idate, patchtype, lnd_ice_flg, cellA_snow, cellA_ice, snowdp)  
+                          albd_ice, albi_ice, bare_ice_flg, bbl_eff_rad, ice_density, lnd_ice_bc, idate, patchtype, cellA_snow, cellA_ice, snowdp)
 
    ! !DESCRIPTION:
    ! The calling sequence is:
@@ -1486,7 +1483,6 @@ ENDIF
     real(r8), intent(out) :: albd_ice     ( numrad )     ! +CAW
     real(r8), intent(out) :: albi_ice     ( numrad )     ! +CAW
     real(r8), intent(out) :: bare_ice_flg                ! +CAW
-    integer,  intent(out) :: lnd_ice_flg                 ! +CAW
   !-----------------------------------------------------------------------
     !
     ! !LOCAL VARIABLES:
@@ -1520,10 +1516,10 @@ ENDIF
     real(r8) :: flx_absi_snw (maxsnl+1:1,numrad)  ! flux absorption factor for just snow (diffuse) [frc]
     real(r8) :: foo_snw      (maxsnl+1:1,numrad)  ! dummy array for forcing calls
 
-    real(r8) :: foo_alb      (numrad)             ! dummy array for ice albedo   +CAW 
-    real(r8) :: albicd       (numrad)             ! direct ice albedo +CAW 
-    real(r8) :: albici       (numrad)             ! direct ice albedo +CAW 
-    integer  :: nlevice                           ! number of glaicer ice levels +CAW
+    real(r8) :: foo_alb      (numrad)             ! dummy array for ice albedo   +CAW
+    real(r8) :: albicd       (numrad)             ! direct ice albedo +CAW
+    real(r8) :: albici       (numrad)             ! direct ice albedo +CAW
+    integer  :: lnd_ice_flg                       ! bare-land-ice flag for SNICAR-ADv4 ice optics +CAW
 
     integer  :: snw_rds_in   (maxsnl+1:0)         ! snow grain size sent to SNICAR (col,lyr) [microns]
 
@@ -1544,8 +1540,7 @@ ENDIF
        albgri_oc(ib)  = 1._r8
        albgrd_dst(ib) = 1._r8
        albgri_dst(ib) = 1._r8
-       nlevice = 0                        !+CAW
-       DO i=maxsnl+1,nlevice+1,1          !+CAW
+       DO i=maxsnl+1,1,1
           flx_absdv(i) = 0._r8
           flx_absdn(i) = 0._r8
           flx_absiv(i) = 0._r8
@@ -1969,30 +1964,18 @@ ENDIF
 
        IF ( patchtype == 3 ) THEN  ! land ice +CAW
             IF  (use_snicar_lndice .and. lnd_ice_flg == 1) THEN
-                !write(iulog,*)"CAW SURFALB c",c,"use_snicar_lndice",use_snicar_lndice
-                !write(iulog,*)"CAW SURFALB c",c,"ib",ib,"albicd",albicd(c,ib) 
-                !write(iulog,*)"CAW SURFALB c",c,"ib",ib,"albicd",albicd(c,ib)      
-               !write(*,*) "MOD_Albebo albicd ----->", albicd
-               !write(*,*) "MOD_Albebo albici ----->", albici
                 albsod(ib) = albicd(ib)
                 albsoi(ib) = albici(ib)
                 albd_ice(ib) = albicd(ib)
                 albi_ice(ib) = albici(ib)
              else
-            !     !write(iulog,*)"CAW SURFALB c",c,"use_snicar_lndice",use_snicar_lndice 
-            !     !write(iulog,*)"CAW SURFALB c",c,"ib",ib,"albice(ib)",albice(ib)
-            !     !write(iulog,*)"CAW SURFALB c",c,"ib",ib,"albice(ib)",albice(ib)
                  albd_ice(ib) = albice_constant(ib)
                  albi_ice(ib) = albice_constant(ib)
-                 !albd_ice(ib) = albsod(ib)
-                 !albi_ice(ib) = albsoi(ib)
             ENDIF
             IF (frac_sno < 1) THEN
                bare_ice_flg = 1._r8
             ENDIF
        ENDIF
-
-       !write(*,*) "MOD_Albebo lnd_ice_flg ----->", lnd_ice_flg 
 
           ! ground albedo was originally computed in SoilAlbedo, but is now computed here
           ! because the order of SoilAlbedo and SNICAR_RT/SNICAR_AD_RT was switched for SNICAR/SNICAR_AD_RT.

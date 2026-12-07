@@ -1295,7 +1295,6 @@ ENDIF
       CALL ncio_write_vector (file_restart, 'ice_density', 'adgmon', 3, 'patch', landpatch, ice_density, compress)  !+CAW
       CALL ncio_write_vector (file_restart, 'lnd_ice_bc', 'adgmon', 3, 'patch', landpatch, lnd_ice_bc, compress)    !+CAW
       CALL ncio_write_vector (file_restart, 'albice', 'band', 2, 'rtyp', 2, 'patch', landpatch, albice, compress)   !+CAW
-      CALL ncio_write_vector (file_restart, 'bare_ice_flg','patch', landpatch, bare_ice_flg, compress)              !+CAW
 
       CALL ncio_write_vector (file_restart, 'cellA_snow','patch', landpatch, cellA_snow, compress)                 !+CAW
       CALL ncio_write_vector (file_restart, 'bioA' ,'patch', landpatch, bioA , compress)                           !+CAW
@@ -1515,7 +1514,6 @@ ENDIF
       CALL ncio_read_vector (file_restart, 'ice_density', 3, landpatch, ice_density) ! +CAW
       CALL ncio_read_vector (file_restart, 'lnd_ice_bc', 3, landpatch, lnd_ice_bc)   ! +CAW
       CALL ncio_read_vector (file_restart, 'albice'   , 2, 2, landpatch, albice)     ! +CAW
-      CALL ncio_read_vector (file_restart, 'bare_ice_flg', landpatch, bare_ice_flg ) ! +CAW
 
       CALL ncio_read_vector (file_restart, 'cellA_snow', landpatch, cellA_snow ) ! +CAW
       CALL ncio_read_vector (file_restart, 'bioA',  landpatch, bioA  ) ! +CAW
@@ -1712,7 +1710,6 @@ IF (DEF_USE_SNICAR) THEN
          CALL check_vector_data ('ice_density [Kg/m3]', ice_density) ! +CAW
          CALL check_vector_data ('lnd_ice_bc  [ppm]  ', lnd_ice_bc ) ! +CAW
          CALL check_vector_data ('albice      [-]    ',  albice    ) ! +CAW
-         CALL check_vector_data ('bare_ice_flg [-]  ', bare_ice_flg) ! +CAW
       ENDIF
 
       CALL check_vector_data ('cellA_snow [cells m-2]  ', cellA_snow ) ! +CAW
