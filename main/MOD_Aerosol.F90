@@ -461,8 +461,11 @@ CONTAINS
       SELECT CASE (trim(DEF_Aerosol_DepSource))
       CASE ('WACCM')
          ! WACCM forcing has only 4 dust bins: dust05 deposition is zero
-         forc_aerdep(15,:) = 0._r8
-         forc_aerdep(16,:) = 0._r8
+         ! (forc_aerdep is only allocated on workers with patches)
+         IF (allocated(forc_aerdep)) THEN
+            forc_aerdep(15,:) = 0._r8
+            forc_aerdep(16,:) = 0._r8
+         ENDIF
       CASE ('MERRA2')
          ! DSTX05WD , dust05 wet deposition flux at bottom
          CALL ncio_read_block_time (file_aerosol, 'DSTX05WD', grid_aerosol, itime, f_aerdep)
