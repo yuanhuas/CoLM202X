@@ -4770,6 +4770,33 @@ ENDIF
             itime_in_file, 'soilsnow', maxsnl+1, nl_soil-maxsnl, &
             sumarea, filter, 'ice lens in soil layers', 'kg/m2')
 
+         ! snw_rds was accumulated only over steps in which each layer
+         ! existed; rescale so that the division by nac inside
+         ! flux_map_and_write_3d yields the mean over those steps.
+         ! Layers that never existed stay spval (written as missing).
+         IF (p_is_worker) THEN
+            WHERE (a_snw_rds_cnt > 0)
+               a_snw_rds = a_snw_rds * (a_snw_rds_cnt / nac)
+            ELSEWHERE
+               a_snw_rds = spval
+            END WHERE
+         ENDIF
+
+         ! effective grain radius of snow layers [microns]
+         CALL write_history_variable_3d ( DEF_hist_vars%snw_rds, &
+            a_snw_rds, file_hist, 'f_snw_rds', itime_in_file, 'snow', maxsnl+1, -maxsnl, &
+            sumarea, filter, 'effective grain radius of snow layers','microns')
+
+         ! total BC mass mixing ratio in top snow layer [kg/kg]
+         CALL write_history_variable_2d ( DEF_hist_vars%cnc_bc_srf, &
+            a_cnc_bc_srf, file_hist, 'f_cnc_bc_srf', itime_in_file, sumarea, filter, &
+            'total BC mass mixing ratio in top snow layer','kg/kg')
+
+         ! total dust mass mixing ratio in top snow layer [kg/kg]
+         CALL write_history_variable_2d ( DEF_hist_vars%cnc_dst_srf, &
+            a_cnc_dst_srf, file_hist, 'f_cnc_dst_srf', itime_in_file, sumarea, filter, &
+            'total dust mass mixing ratio in top snow layer','kg/kg')
+
 
 #ifdef DataAssimilation
          IF (p_is_worker) THEN

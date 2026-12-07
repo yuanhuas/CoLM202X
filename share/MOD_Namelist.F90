@@ -1145,6 +1145,10 @@ MODULE MOD_Namelist
       logical :: wliq_soisno                      = .true.
       logical :: wice_soisno                      = .true.
 
+      logical :: snw_rds                          = .true.
+      logical :: cnc_bc_srf                       = .true.
+      logical :: cnc_dst_srf                      = .true.
+
       logical :: h2osoi                           = .true.
       logical :: qlayer                           = .true.
       logical :: lake_deficit                     = .true.
@@ -3086,6 +3090,10 @@ ENDIF
       CALL sync_hist_vars_one (DEF_hist_vars%t_soisno    , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%wliq_soisno , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%wice_soisno , set_defaults)
+
+      CALL sync_hist_vars_one (DEF_hist_vars%snw_rds    , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cnc_bc_srf , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cnc_dst_srf, set_defaults)
 
       CALL sync_hist_vars_one (DEF_hist_vars%h2osoi      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%qlayer      , set_defaults)

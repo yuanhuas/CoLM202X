@@ -90,6 +90,7 @@ CONTAINS
    USE MOD_Vars_PFTimeVariables
 #endif
    USE MOD_Aerosol, only: AerosolMasses
+   USE MOD_Vars_TimeVariables, only: mss_cnc_bc_srf, mss_cnc_dst_srf
    USE MOD_SnowSnicar, only: SnowAge_grain
 #ifdef LULC_IGBP_PC
    USE MOD_3DCanopyRadiation, only: ThreeDCanopy_wrap
@@ -307,6 +308,16 @@ IF (DEF_USE_SNICAR) THEN
 
            mss_cnc_bcphi ,mss_cnc_bcpho   ,mss_cnc_ocphi  ,mss_cnc_ocpho ,&
            mss_cnc_dst1  ,mss_cnc_dst2    ,mss_cnc_dst3   ,mss_cnc_dst4   ,mss_cnc_dst5   )
+
+      ! total BC/dust mass mixing ratio in top snow layer (for history output)
+      IF (snl < 0) THEN
+         mss_cnc_bc_srf (ipatch) = mss_cnc_bcphi(snl+1) + mss_cnc_bcpho(snl+1)
+         mss_cnc_dst_srf(ipatch) = mss_cnc_dst1(snl+1) + mss_cnc_dst2(snl+1) + mss_cnc_dst3(snl+1) &
+                                 + mss_cnc_dst4(snl+1) + mss_cnc_dst5(snl+1)
+      ELSE
+         mss_cnc_bc_srf (ipatch) = spval
+         mss_cnc_dst_srf(ipatch) = spval
+      ENDIF
 
 ! ----------------------------------------------------------------------
 ! Snow aging routine based on Flanner and Zender (2006), Linking snowpack

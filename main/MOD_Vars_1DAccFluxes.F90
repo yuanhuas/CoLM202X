@@ -512,6 +512,10 @@ MODULE MOD_Vars_1DAccFluxes
    real(r8), allocatable :: a_t_soisno    (:,:)
    real(r8), allocatable :: a_wliq_soisno (:,:)
    real(r8), allocatable :: a_wice_soisno (:,:)
+   real(r8), allocatable :: a_snw_rds     (:,:)
+   real(r8), allocatable :: a_snw_rds_cnt (:,:) ! steps with an existing snow layer
+   real(r8), allocatable :: a_cnc_bc_srf  (:)
+   real(r8), allocatable :: a_cnc_dst_srf (:)
    real(r8), allocatable :: a_h2osoi      (:,:)
    real(r8), allocatable :: a_qlayer      (:,:)
    real(r8), allocatable :: a_lake_deficit  (:)
@@ -1122,6 +1126,10 @@ CONTAINS
             allocate (a_t_soisno    (maxsnl+1:nl_soil,numpatch))
             allocate (a_wliq_soisno (maxsnl+1:nl_soil,numpatch))
             allocate (a_wice_soisno (maxsnl+1:nl_soil,numpatch))
+            allocate (a_snw_rds     (maxsnl+1:0,numpatch))
+            allocate (a_snw_rds_cnt (maxsnl+1:0,numpatch))
+            allocate (a_cnc_bc_srf  (numpatch))
+            allocate (a_cnc_dst_srf (numpatch))
             allocate (a_h2osoi      (1:nl_soil,       numpatch))
             allocate (a_qlayer      (0:nl_soil,       numpatch))
             allocate (a_lake_deficit                 (numpatch))
@@ -1741,6 +1749,10 @@ CONTAINS
             deallocate (a_t_soisno    )
             deallocate (a_wliq_soisno )
             deallocate (a_wice_soisno )
+            deallocate (a_snw_rds     )
+            deallocate (a_snw_rds_cnt )
+            deallocate (a_cnc_bc_srf  )
+            deallocate (a_cnc_dst_srf )
             deallocate (a_h2osoi      )
             deallocate (a_qlayer      )
             deallocate (a_lake_deficit)
@@ -2354,6 +2366,10 @@ CONTAINS
             a_t_soisno     (:,:) = spval
             a_wliq_soisno  (:,:) = spval
             a_wice_soisno  (:,:) = spval
+            a_snw_rds      (:,:) = spval
+            a_snw_rds_cnt  (:,:) = 0.
+            a_cnc_bc_srf   (:) = spval
+            a_cnc_dst_srf  (:) = spval
             a_h2osoi       (:,:) = spval
             a_qlayer       (:,:) = spval
             a_lake_deficit   (:) = spval
@@ -3098,6 +3114,27 @@ CONTAINS
             CALL acc2d (t_soisno    , a_t_soisno     )
             CALL acc2d (wliq_soisno , a_wliq_soisno  )
             CALL acc2d (wice_soisno , a_wice_soisno  )
+
+            ! snw_rds: accumulate only layers that physically exist, using the
+            ! model's own layer criterion (CoLMMAIN: wliq+wice > 0). Slots that
+            ! never held a layer stay spval and are written as missing values,
+            ! instead of leaking the 54.526 empty-slot fill into f_snw_rds.
+            do i = 1, numpatch
+               do j = maxsnl+1, 0
+                  if (wliq_soisno(j,i)+wice_soisno(j,i) > 0. .and. &
+                      snw_rds(j,i) /= spval) then
+                     if (a_snw_rds(j,i) /= spval) then
+                        a_snw_rds(j,i) = a_snw_rds(j,i) + snw_rds(j,i)
+                     else
+                        a_snw_rds(j,i) = snw_rds(j,i)
+                     end if
+                     a_snw_rds_cnt(j,i) = a_snw_rds_cnt(j,i) + 1.
+                  end if
+               end do
+            end do
+
+            CALL acc1d (mss_cnc_bc_srf , a_cnc_bc_srf )
+            CALL acc1d (mss_cnc_dst_srf, a_cnc_dst_srf)
 
             CALL acc2d (h2osoi      , a_h2osoi       )
             CALL acc2d (qlayer      , a_qlayer       )

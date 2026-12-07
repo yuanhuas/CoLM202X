@@ -573,6 +573,8 @@ MODULE MOD_Vars_TimeVariables
    real(r8), allocatable :: mss_dst3    (:,:) ! mass of dust species 3 in snow  (col,lyr) [kg]
    real(r8), allocatable :: mss_dst4    (:,:) ! mass of dust species 4 in snow  (col,lyr) [kg]
    real(r8), allocatable :: mss_dst5    (:,:) ! mass of dust species 5 in snow  (col,lyr) [kg]
+   real(r8), allocatable :: mss_cnc_bc_srf (:) ! total BC mass mixing ratio in top snow layer [kg/kg]
+   real(r8), allocatable :: mss_cnc_dst_srf(:) ! total dust mass mixing ratio in top snow layer [kg/kg]
    real(r8), allocatable :: ssno_lyr(:,:,:,:) ! snow layer absorption [-]
 
    real(r8), allocatable :: bbl_eff_rad  (:,:) ! effective airbubble radii within the ice +CAW
@@ -784,6 +786,8 @@ CONTAINS
             allocate (mss_dst3         (maxsnl+1:0,numpatch)); mss_dst3    (:,:) = spval
             allocate (mss_dst4         (maxsnl+1:0,numpatch)); mss_dst4    (:,:) = spval
             allocate (mss_dst5         (maxsnl+1:0,numpatch)); mss_dst5    (:,:) = spval
+            allocate (mss_cnc_bc_srf  (numpatch)); mss_cnc_bc_srf  (:) = spval
+            allocate (mss_cnc_dst_srf (numpatch)); mss_cnc_dst_srf (:) = spval
             allocate (ssno_lyr     (2,2,maxsnl+1:1,numpatch)); ssno_lyr(:,:,:,:) = spval
 
             allocate (bbl_eff_rad               (3,numpatch)); bbl_eff_rad (:,:) = spval !+CAW
@@ -1003,6 +1007,7 @@ CONTAINS
             deallocate (mss_dst2               )
             deallocate (mss_dst3               )
             deallocate (mss_dst4, mss_dst5               )
+            deallocate (mss_cnc_bc_srf, mss_cnc_dst_srf   )
             deallocate (ssno_lyr               )
 
             deallocate (bbl_eff_rad            ) !+CAW
