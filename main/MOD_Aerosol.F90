@@ -343,10 +343,11 @@ CONTAINS
          start_year = 1849
          end_year   = 2015
       CASE ('MERRA2')
-         ! MERRA-2 reanalysis deposition mapped to SNICAR 5 dust bins (2000-2020)
+         ! MERRA-2 reanalysis deposition mapped to SNICAR 5 dust bins
          ! same 16-variable layout as the WACCM file plus DSTX05WD/DSTX05DD
-         file_aerosol = '/stu01/guosy23/aero_dep/MERRA2_Deposition_SNICAR5_2000_2020.nc'
-         start_year = 2000
+         ! the file covers 1980-2020
+         file_aerosol = '/stu01/guosy23/aero_dep/MERRA2_Deposition_SNICAR5_1980_2020.nc'
+         start_year = 1980
          end_year   = 2020
       END SELECT
 
