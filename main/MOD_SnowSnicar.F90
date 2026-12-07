@@ -45,8 +45,8 @@ MODULE MOD_SnowSnicar
   logical, parameter :: use_extrasnowlayers = .false.
   character(len=256), parameter :: snow_shape = 'sphere'        ! (=1), 'spheroid'(=2), 'hexagonal_plate'(=3), 'koch_snowflake'(=4)
   logical, parameter :: use_dust_snow_internal_mixing = .false.
-  logical, parameter :: use_BC_snow_internal_mixing = .true.   !Apr. 4, 2024 
-  character(len=256), parameter :: snicar_atm_type = 'sub-Arctic_summer'  ! Atmospheric profile used to obtain surface-incident spectral flux distribution
+  logical, parameter :: use_BC_snow_internal_mixing = .false.   !Apr. 4, 2024 
+  character(len=256), parameter :: snicar_atm_type = 'mid-latitude_winter'  ! Atmospheric profile used to obtain surface-incident spectral flux distribution
                                                                 ! and subsequent broadband albedo
                                                                 ! = 'mid-latitude_winter'  ! => 1
                                                                 ! = 'mid-latitude_summer'  ! => 2
@@ -1805,72 +1805,25 @@ contains
           endif
 
        ! +CAW - start
-              if ( (patchtype == 3)  .and. (use_snicar_lndice) .and. (mon>=5 .and. mon<=9)  ) then  ! land ice
+              if ( (patchtype == 3)  .and. (use_snicar_lndice) .and. (mon==6 .or. mon==7 .or. mon==8) &  
+              .and. (bbl_eff_rad(2) .gt. 0) .and. (ice_density(2) .gt. 0 ) .and. (lnd_ice_bc(2) .gt. 0) ) then  ! land ice
 
-               snl_btm   = nlevice  ! 15 ice layers
-               kfrsnl    = 1        ! layer 1 is always going to be the first ice layer
-               lnd_ice   = 1        ! TRUE
+               if (bbl_eff_rad(1) .lt. 0) bbl_eff_rad(1) = bbl_eff_rad(2)
+               if (bbl_eff_rad(3) .lt. 0) bbl_eff_rad(3) = bbl_eff_rad(2)
+               if (ice_density(1) .lt. 0) ice_density(1) = ice_density(2)
+               if (ice_density(3) .lt. 0) ice_density(3) = ice_density(2)
+               if (lnd_ice_bc(1)  .lt. 0) lnd_ice_bc(1)  = lnd_ice_bc(2)
+               if (lnd_ice_bc(3)  .lt. 0) lnd_ice_bc(3)  = lnd_ice_bc(2)
 
-               if ((mon == 6) .or. (mon == 7) .or. (mon == 8)) then
-                  if (bbl_eff_rad(2) .lt. 0) bbl_eff_rad(2) = 436
-                  if (ice_density(2) .lt. 0) ice_density(2) = 753
-                  if (lnd_ice_bc(2)  .lt. 0) lnd_ice_bc(2)  = 240
+                 snl_btm   = nlevice  ! 15 ice layers
+                 kfrsnl    = 1        ! layer 1 is always going to be the first ice layer
+                 lnd_ice   = 1        ! TRUE
+
+                 ice_bc_conc_wgted = lnd_ice_bc(aindex(1))*wt1 + lnd_ice_bc(aindex(2))*wt2 
+                 ice_bc_conc_wgted=ice_bc_conc_wgted*1.e-09_r8 ! convert from ng/g -> kg/kg 
                
-                  if (bbl_eff_rad(1) .lt. 0) bbl_eff_rad(1) = bbl_eff_rad(2)
-                  if (bbl_eff_rad(3) .lt. 0) bbl_eff_rad(3) = bbl_eff_rad(2)
-                  if (ice_density(1) .lt. 0) ice_density(1) = ice_density(2)
-                  if (ice_density(3) .lt. 0) ice_density(3) = ice_density(2)
-                  if (lnd_ice_bc(1)  .lt. 0) lnd_ice_bc(1)  = lnd_ice_bc(2)
-                  if (lnd_ice_bc(3)  .lt. 0) lnd_ice_bc(3)  = lnd_ice_bc(2)
-
-                    !endif
-                    ice_bc_conc_wgted = lnd_ice_bc(aindex(1))*wt1 + lnd_ice_bc(aindex(2))*wt2 
-                    ice_bc_conc_wgted = ice_bc_conc_wgted*1.e-09_r8 ! convert from ng/g -> kg/kg 
-
-                    ice_bc_conc_wgted = 0._r8 
-               
-                    ice_density_wgted = ice_density(aindex(1))*wt1 + ice_density(aindex(2))*wt2
-                    bbl_eff_rad_wgted = bbl_eff_rad(aindex(1))*wt1 + bbl_eff_rad(aindex(2))*wt2
-               else if (mon == 5) then
-                  if (bbl_eff_rad(3) > 0._r8 ) then
-                     bbl_eff_rad_wgted = bbl_eff_rad(3)
-                  else
-                     bbl_eff_rad_wgted = 436
-                  endif
-
-                  if (ice_density(3) > 0._r8 ) then
-                     ice_density_wgted = ice_density(3)
-                  else
-                     ice_density_wgted = 753
-                  endif
-
-                  if (lnd_ice_bc(3) > 0._r8 ) then
-                     ice_bc_conc_wgted = lnd_ice_bc(3)*1.e-09_r8 
-                  else
-                     ice_bc_conc_wgted = 240*1.e-09_r8
-                  endif
-                  ice_bc_conc_wgted = 0._r8 
-
-               else if (mon == 9) then   
-                  if (bbl_eff_rad(1) > 0._r8 ) then
-                     bbl_eff_rad_wgted = bbl_eff_rad(1)
-                  else
-                     bbl_eff_rad_wgted = 436
-                  endif
-
-                  if (ice_density(1) > 0._r8 ) then
-                     ice_density_wgted = ice_density(1)
-                  else
-                     ice_density_wgted = 753
-                  endif
-
-                  if (lnd_ice_bc(1) > 0._r8 ) then
-                     ice_bc_conc_wgted = lnd_ice_bc(1)*1.e-09_r8 
-                  else
-                     ice_bc_conc_wgted = 240*1.e-09_r8 
-                  endif
-                  ice_bc_conc_wgted = 0._r8 
-               endif
+                 ice_density_wgted = ice_density(aindex(1))*wt1 + ice_density(aindex(2))*wt2
+                 bbl_eff_rad_wgted = bbl_eff_rad(aindex(1))*wt1 + bbl_eff_rad(aindex(2))*wt2
 
               else 
                  snl_btm = 0  
@@ -4173,59 +4126,6 @@ contains
 
   end subroutine SnowOptics_init
   !-----------------------------------------------------------------------
-
-!   subroutine BareIceGrd(num_nourbanc, filter_nourbanc)
-!    !------------------------------------------------------------------
-!    ! bare ice grid information
-!    !------------------------------------------------------------------
-!    !   use spmdMod    , only : p_is_master
-!    !   use elm_varctl , only : iulog, use_snicar_lndice
-      
-!       integer           , intent(in)  :: num_nourbanc                                       ! number of columns in non-urban filter
-!       integer           , intent(in)  :: filter_nourbanc(:)                                 ! column filter for non-urban points
-
-!       integer , pointer :: bare_ice_indx      (:)   => null() !
-!       integer , pointer :: bare_ice_indy      (:)   => null() !
-
-!       integer  ::  thisx, thisy
-!       real(r8) :: thisdist, mindist, thislon
-!       integer  :: g_idx, c_idx, l_idx,fc                ! gridcell, column, and landunit indices [idx]
-      
-!       if (use_snicar_lndice) then
-!               if(p_is_master)  write(iulog,*) 'Attempting to re grid bare ice data CAW .....'
-!               do fc = 1, num_nourbanc
-!                         c_idx = filter_nourbanc(fc)
-!                         g_idx = col_pp%gridcell(c_idx)
-!                         l_idx = col_pp%landunit(c_idx)
-                  
-!                    mindist=99999
-!                    do thisx = 1,720
-!                      do thisy = 1,360
-!                        if (ldomain%lonc(g_idx) .lt. 0) then
-!                              if (smap1_lon(thisx) >= 180) smap1_lon(thisx) = smap1_lon(thisx)-360._r8
-!                         else if (ldomain%lonc(g_idx) .ge. 180) then
-!                              if (smap1_lon(thisx) < 0) smap1_lon(thisx) = smap1_lon(thisx) + 360._r8
-!                         end if
-!                         thislon = smap1_lon(thisx)
-!                         thisdist = 100*((smap1_lat(thisy) - ldomain%latc(g_idx))**2 + &
-!                              (thislon - ldomain%lonc(g_idx))**2)**0.5
-!                         if (thisdist .lt. mindist) then
-!                              mindist = thisdist
-!                              grc_pp%bare_ice_indx(g_idx) = thisx
-!                              grc_pp%bare_ice_indy(g_idx) = thisy
-!                         end if
-  
-!                      end do
-!                    end do
-!                    !write(iulog,*) "CAW c",c_idx,"g",g_idx,"regrd smap1_lon(thisx)",smap1_lon(grc_pp%bare_ice_indx(g_idx))
-!                    !write(iulog,*) "CAW c",c_idx,"g",g_idx,"regrd smap1_lat(thisy)",smap1_lat(grc_pp%bare_ice_indy(g_idx))
-!                    !write(iulog,*) "CAW c",c_idx,"g",g_idx,"regrd grc_pp%latdeg(g_idx)",grc_pp%latdeg(g_idx)
-!                    !write(iulog,*) "CAW c",c_idx,"g",g_idx,"regrd grc_pp%londeg(g_idx)",grc_pp%londeg(g_idx)
-!               end do
-!       end if 
- 
-!      !-----------------------------------------------------------------------
-!   end subroutine BareIceGrd
 
 
   subroutine SnowAge_init( fsnowaging )

@@ -399,10 +399,10 @@ MODULE MOD_Namelist
    character(len=256) :: DEF_file_snowaging   = 'null'
 
    ! .true. for running land ice part of SNICAR model          +CAW
-   logical :: use_snicar_lndice               = .true.
+   logical :: use_snicar_lndice               = .false.
 
    ! .true. for read Greenland bare ice physical properties    +CAW
-   logical :: DEF_GrIS_Readin                 = .true.
+   logical :: DEF_GrIS_Readin                 = .false.
 
    ! .true. for using algae concentration of SNICAR model      +ALG
    logical :: use_snicar_algae                = .false.
@@ -432,7 +432,7 @@ MODULE MOD_Namelist
 
    ! aerosol deposition data source: 'WACCM' (default, 4 dust bins) or
    ! 'MERRA2' (MERRA-2 reanalysis, 5 dust bins incl. dust05; dust05=0 for WACCM)
-   CHARACTER(len=256) :: DEF_Aerosol_DepSource = 'WACCM'
+   CHARACTER(len=256) :: DEF_Aerosol_DepSource = 'MERRA2'
 
    ! ----- Atmospheric Nitrogen Deposition -----
    !add by Fang Shang @ pku 2023/08

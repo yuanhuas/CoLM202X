@@ -33,6 +33,10 @@
 
    ! ----- SNICAR-ADv4 + bioalbedo + dust05 switches (off by default in team master) -----
    DEF_USE_SNICAR = .true.
+   ! pinned explicitly so validation is immune to code-default flips
+   DEF_Aerosol_DepSource = 'WACCM'
+   use_snicar_lndice = .true.
+   DEF_GrIS_Readin   = .true.
 
    ! ----- forcing -----
    DEF_forcing_namelist = './forcing/CRUJRA.nml'
