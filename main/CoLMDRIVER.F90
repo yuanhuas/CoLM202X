@@ -180,7 +180,9 @@ SUBROUTINE CoLMDRIVER (idate,deltim,dolai,doalb,dosst,oro)
              ! SNICAR snow model related
                snw_rds(:,i),    ssno_lyr(:,:,:,i),                                 &
                mss_bcpho(:,i),  mss_bcphi(:,i),  mss_ocpho(:,i),  mss_ocphi(:,i),  &
-               mss_dst1(:,i),   mss_dst2(:,i),   mss_dst3(:,i),   mss_dst4(:,i),   &
+               mss_dst1(:,i),   mss_dst2(:,i),   mss_dst3(:,i),   mss_dst4(:,i), mss_dst5(:,i),   &
+               bbl_eff_rad(:,i), ice_density(:,i), lnd_ice_bc(:,i), bbl_eff_rad_initial(:,i), ice_density_initial(:,i), lnd_ice_bc_initial(:,i),  albice(1:,1:,i), bare_ice_flg(i), & !+CAW
+               cellA_snow(i), bioA(i), cellV(i), bioV(i), ocV(i), growth_period(i),t_snowtop(i), cellA_ice(i), growth_period_ice(i), pg_snow(i), &
 
              ! additional diagnostic variables for output
                laisun(i),       laisha(i),       rootr(1:,i),     rootflux(1:,i),  &
@@ -326,7 +328,7 @@ SUBROUTINE CoLMDRIVER (idate,deltim,dolai,doalb,dosst,oro)
           ! SNICAR snow model related
             snw_rds(:,i)    ,ssno_lyr(:,:,:,i)                                 ,&
             mss_bcpho(:,i)  ,mss_bcphi(:,i)  ,mss_ocpho(:,i)  ,mss_ocphi(:,i)  ,&
-            mss_dst1(:,i)   ,mss_dst2(:,i)   ,mss_dst3(:,i)   ,mss_dst4(:,i)   ,&
+            mss_dst1(:,i)   ,mss_dst2(:,i)   ,mss_dst3(:,i)   ,mss_dst4(:,i), mss_dst5(:,i)   ,&
 
 #if (defined CaMa_Flood) || (defined GridRiverLakeFlow)
           ! flood variables [mm, m2/m2, mm/s, mm/s]

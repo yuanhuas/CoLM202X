@@ -794,6 +794,81 @@ ENDIF
             a_qref, file_hist, 'f_qref', itime_in_file, sumarea, filter, &
             '2 m height air specific humidity','kg/kg')
 
+         ! effective airbubble radii within the ice +CAW
+         CALL write_history_variable_3d ( DEF_hist_vars%bbl_eff_rad, &
+            a_bbl_eff_rad, file_hist, 'f_bbl_eff_rad', itime_in_file, 'adgmon', 1, 3, sumarea, filter, &
+            'effective airbubble radii within the ice','-')
+
+         ! ice density +CAW
+         CALL write_history_variable_3d ( DEF_hist_vars%ice_density, &
+            a_ice_density, file_hist, 'f_ice_density', itime_in_file, 'adgmon', 1, 3, sumarea, filter, &
+            'ice density','-')
+
+         ! equivalent BC +CAW
+         CALL write_history_variable_3d ( DEF_hist_vars%lnd_ice_bc, &
+            a_lnd_ice_bc, file_hist, 'f_lnd_ice_bc', itime_in_file, 'adgmon', 1, 3, sumarea, filter, &
+            'equivalent BC','-')
+
+         ! ice albedo +CAW
+         CALL write_history_variable_4d ( DEF_hist_vars%albice, &
+            a_albice, file_hist, 'f_albice', itime_in_file, 'band', 1, 2, 'rtyp', 1, 2, sumarea, filter, &
+            'ice albedo','-')
+
+         ! fraction of bareice +CAW
+         CALL write_history_variable_2d ( DEF_hist_vars%bare_ice_flg, &
+            a_bare_ice_flg, file_hist, 'f_bare_ice_flg', itime_in_file, sumarea, filter, &
+            'fraction of bareice','-')
+
+         ! snow algal cell concentration per area [cells m-2]
+         CALL write_history_variable_2d ( DEF_hist_vars%cellA_snow, &
+            a_cellA_snow, file_hist, 'f_cellA_snow', itime_in_file, sumarea, filter, &
+            'snow algal cell concentration per area','cells m-2')
+
+         ! snow algal bio-volume per area [uL m-2]
+         CALL write_history_variable_2d ( DEF_hist_vars%bioA, &
+            a_bioA, file_hist, 'f_bioA', itime_in_file, sumarea, filter, &
+            'snow algal bio-volume per area','uL m-2')
+
+         ! snow algal cell concentration per volume [cells L-1]
+         CALL write_history_variable_2d ( DEF_hist_vars%cellV, &
+            a_cellV, file_hist, 'f_cellV', itime_in_file, sumarea, filter, &
+            'snow algal cell concentration per volume','cells L-1')
+
+         ! snow algal bio-volume per volume [uL L-1]
+         CALL write_history_variable_2d ( DEF_hist_vars%bioV, &
+            a_bioV, file_hist, 'f_bioV', itime_in_file, sumarea, filter, &
+            'snow algal bio-volume per volume','uL L-1')
+
+         ! organic carbon of snow algae per volume [mg L-1]
+         CALL write_history_variable_2d ( DEF_hist_vars%ocV, &
+            a_ocV, file_hist, 'f_ocV', itime_in_file, sumarea, filter, &
+            'organic carbon of snow algae per volume','mg L-1')
+
+         ! growth period of snow algal cell [hour]
+         CALL write_history_variable_2d ( DEF_hist_vars%growth_period, &
+            a_growth_period, file_hist, 'f_growth_period', itime_in_file, sumarea, filter, &
+            'growth period of snow algal cell','hour')
+
+         ! temperature of top-layer snow [K]
+         CALL write_history_variable_2d ( DEF_hist_vars%t_snowtop, &
+            a_t_snowtop, file_hist, 'f_t_snowtop', itime_in_file, sumarea, filter, &
+            'temperature of top-layer snow','K')
+
+         ! ice algal cell concentration per area [cells m-2]
+         CALL write_history_variable_2d ( DEF_hist_vars%cellA_ice, &
+            a_cellA_ice, file_hist, 'f_cellA_ice', itime_in_file, sumarea, filter, &
+            'glacier ice algal cell concentration per area','cells m-2')
+
+         ! growth period of ice algal cell [hour]
+         CALL write_history_variable_2d ( DEF_hist_vars%growth_period_ice, &
+            a_growth_period_ice, file_hist, 'f_growth_period_ice', itime_in_file, sumarea, filter, &
+            'growth period of glacier ice algal cell','hour')
+
+         ! snowfall onto ground including canopy runoff [kg/(m2 s)]
+         CALL write_history_variable_2d ( DEF_hist_vars%pg_snow, &
+            a_pg_snow, file_hist, 'f_pg_snow', itime_in_file, sumarea, filter, &
+            'snowfall onto ground including canopy runoff','kg/(m2 s)')
+
          IF (p_is_worker) THEN
             IF (numpatch > 0) THEN
 

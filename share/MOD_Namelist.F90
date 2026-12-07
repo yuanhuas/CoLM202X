@@ -710,6 +710,16 @@ MODULE MOD_Namelist
       logical :: lnd_ice_bc                       = .true. !+CAW
       logical :: albice                           = .true. !+CAW
       logical :: bare_ice_flg                     = .true. !+CAW
+      logical :: cellA_snow                       = .true. !+ALG
+      logical :: bioA                             = .true. !+ALG
+      logical :: cellV                            = .true. !+ALG
+      logical :: bioV                             = .true. !+ALG
+      logical :: ocV                              = .true. !+ALG
+      logical :: growth_period                    = .true. !+ALG
+      logical :: t_snowtop                        = .true. !+ALG
+      logical :: cellA_ice                        = .true. !+ALG
+      logical :: growth_period_ice                = .true. !+ALG
+      logical :: pg_snow                          = .true. !+ALG
       logical :: frcsat                           = .true.
       logical :: sigf                             = .true.
       logical :: green                            = .true.
@@ -2615,6 +2625,16 @@ ENDIF
       CALL sync_hist_vars_one (DEF_hist_vars%lnd_ice_bc  , set_defaults) !+CAW
       CALL sync_hist_vars_one (DEF_hist_vars%albice      , set_defaults) !+CAW
       CALL sync_hist_vars_one (DEF_hist_vars%bare_ice_flg, set_defaults) !+CAW
+      CALL sync_hist_vars_one (DEF_hist_vars%cellA_snow   , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%bioA         , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%cellV        , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%bioV         , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%ocV          , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%growth_period, set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%t_snowtop    , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%cellA_ice    , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%growth_period_ice, set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%pg_snow      , set_defaults) !+ALG
       CALL sync_hist_vars_one (DEF_hist_vars%frcsat      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%sigf        , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%green       , set_defaults)
