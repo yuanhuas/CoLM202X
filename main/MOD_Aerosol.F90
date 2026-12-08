@@ -31,8 +31,10 @@ MODULE MOD_Aerosol
    type(block_data_real8_2d)  :: f_aerdep
    type(spatial_mapping_type) :: mg2p_aerdep
 
-   integer, parameter :: start_year = 1849
-   integer, parameter :: end_year   = 2001
+   ! dust05: start/end year depend on deposition source (DEF_Aerosol_DepSource):
+   !   WACCM : 1849-2015 ; MERRA2 : 2000-2020
+   integer :: start_year = 1849
+   integer :: end_year   = 2015
 
    integer :: month_p
 
@@ -42,10 +44,10 @@ CONTAINS
               h2osno_ice    ,h2osno_liq    ,qflx_snwcp_ice ,snw_rds       ,&
 
               mss_bcpho     ,mss_bcphi     ,mss_ocpho      ,mss_ocphi     ,&
-              mss_dst1      ,mss_dst2      ,mss_dst3       ,mss_dst4      ,&
+              mss_dst1      ,mss_dst2      ,mss_dst3       ,mss_dst4      ,mss_dst5      ,&
 
               mss_cnc_bcphi ,mss_cnc_bcpho ,mss_cnc_ocphi  ,mss_cnc_ocpho ,&
-              mss_cnc_dst1  ,mss_cnc_dst2  ,mss_cnc_dst3   ,mss_cnc_dst4  )
+              mss_cnc_dst1  ,mss_cnc_dst2  ,mss_cnc_dst3   ,mss_cnc_dst4  ,mss_cnc_dst5  )
 
 !-----------------------------------------------------------------------
 ! !DESCRIPTION:
@@ -79,6 +81,7 @@ CONTAINS
    real(r8), intent(inout) ::  mss_dst2      ( maxsnl+1:0 ) ! mass of dust species 2 in snow [kg]
    real(r8), intent(inout) ::  mss_dst3      ( maxsnl+1:0 ) ! mass of dust species 3 in snow [kg]
    real(r8), intent(inout) ::  mss_dst4      ( maxsnl+1:0 ) ! mass of dust species 4 in snow [kg]
+   real(r8), intent(inout) ::  mss_dst5      ( maxsnl+1:0 ) ! mass of dust species 5 in snow [kg]
 
    real(r8), intent(out)   ::  mss_cnc_bcphi ( maxsnl+1:0 ) ! mass concentration of BC 1 [kg/kg]
    real(r8), intent(out)   ::  mss_cnc_bcpho ( maxsnl+1:0 ) ! mass concentration of BC 2 [kg/kg]
@@ -88,6 +91,7 @@ CONTAINS
    real(r8), intent(out)   ::  mss_cnc_dst2  ( maxsnl+1:0 ) ! mass concentration of dust 2 [kg/kg]
    real(r8), intent(out)   ::  mss_cnc_dst3  ( maxsnl+1:0 ) ! mass concentration of dust 3 [kg/kg]
    real(r8), intent(out)   ::  mss_cnc_dst4  ( maxsnl+1:0 ) ! mass concentration of dust 4 [kg/kg]
+   real(r8), intent(out)   ::  mss_cnc_dst5  ( maxsnl+1:0 ) ! mass concentration of dust 5 [kg/kg]
 
    ! !LOCAL VARIABLES:
    integer  :: c,j             ! indices
@@ -120,6 +124,7 @@ CONTAINS
                   mss_dst2(j)  = mss_dst2(j)*snowcap_scl_fct
                   mss_dst3(j)  = mss_dst3(j)*snowcap_scl_fct
                   mss_dst4(j)  = mss_dst4(j)*snowcap_scl_fct
+                  mss_dst5(j)  = mss_dst5(j)*snowcap_scl_fct
                ENDIF
             ENDIF
          ENDIF
@@ -136,6 +141,7 @@ CONTAINS
             mss_cnc_dst2(j)  = mss_dst2(j)  / snowmass
             mss_cnc_dst3(j)  = mss_dst3(j)  / snowmass
             mss_cnc_dst4(j)  = mss_dst4(j)  / snowmass
+            mss_cnc_dst5(j)  = mss_dst5(j)  / snowmass
 
          ELSE
             ! 01/10/2023, yuan: set empty snow layers to snw_rds_min
@@ -155,10 +161,12 @@ CONTAINS
             mss_dst2(j)      = 0._r8
             mss_dst3(j)      = 0._r8
             mss_dst4(j)      = 0._r8
+            mss_dst5(j)      = 0._r8
             mss_cnc_dst1(j)  = 0._r8
             mss_cnc_dst2(j)  = 0._r8
             mss_cnc_dst3(j)  = 0._r8
             mss_cnc_dst4(j)  = 0._r8
+            mss_cnc_dst5(j)  = 0._r8
          ENDIF
       ENDDO
 
@@ -168,7 +176,7 @@ CONTAINS
 
    SUBROUTINE AerosolFluxes( dtime, snl, forc_aer, &
                              mss_bcphi  ,mss_bcpho  ,mss_ocphi  ,mss_ocpho ,&
-                             mss_dst1   ,mss_dst2   ,mss_dst3   ,mss_dst4   )
+                             mss_dst1   ,mss_dst2   ,mss_dst3   ,mss_dst4   ,mss_dst5   )
 !-----------------------------------------------------------------------
 ! !DESCRIPTION:
 !  Compute aerosol fluxes through snowpack and aerosol deposition fluxes
@@ -182,7 +190,8 @@ CONTAINS
    real(r8),intent(in)  :: dtime           ! seconds in a time step [second]
    integer, intent(in)  :: snl             ! number of snow layers
 
-   real(r8), intent(in) :: forc_aer (14 )  ! aerosol deposition from atmosphere [kg m-1 s-1]
+   real(r8), intent(in) :: forc_aer (16 )  ! aerosol deposition from atmosphere [kg m-1 s-1]
+                                           ! dust05: slots 15/16 = dust05 wet/dry
 
    real(r8), intent(inout) :: mss_bcphi  (maxsnl+1:0 )  ! hydrophillic BC mass in snow [kg]
    real(r8), intent(inout) :: mss_bcpho  (maxsnl+1:0 )  ! hydrophobic  BC mass in snow [kg]
@@ -192,6 +201,7 @@ CONTAINS
    real(r8), intent(inout) :: mss_dst2   (maxsnl+1:0 )  ! mass of dust species 2 in snow [kg]
    real(r8), intent(inout) :: mss_dst3   (maxsnl+1:0 )  ! mass of dust species 3 in snow [kg]
    real(r8), intent(inout) :: mss_dst4   (maxsnl+1:0 )  ! mass of dust species 4 in snow [kg]
+   real(r8), intent(inout) :: mss_dst5   (maxsnl+1:0 )  ! mass of dust species 5 in snow [kg]
 
    ! !LOCAL VARIABLES:
    real(r8) :: flx_bc_dep          ! total BC deposition (col) [kg m-2 s-1]
@@ -210,6 +220,8 @@ CONTAINS
    real(r8) :: flx_dst_dep_dry3    ! dry dust (species 3) deposition (col) [kg m-2 s-1]
    real(r8) :: flx_dst_dep_wet4    ! wet dust (species 4) deposition (col) [kg m-2 s-1]
    real(r8) :: flx_dst_dep_dry4    ! dry dust (species 4) deposition (col) [kg m-2 s-1]
+   real(r8) :: flx_dst_dep_wet5    ! wet dust (species 5) deposition (col) [kg m-2 s-1]
+   real(r8) :: flx_dst_dep_dry5    ! dry dust (species 5) deposition (col) [kg m-2 s-1]
 
    integer  :: c
 
@@ -247,9 +259,11 @@ CONTAINS
       flx_dst_dep_dry3 = forc_aer(12)
       flx_dst_dep_wet4 = forc_aer(13)
       flx_dst_dep_dry4 = forc_aer(14)
+      flx_dst_dep_wet5 = forc_aer(15)
+      flx_dst_dep_dry5 = forc_aer(16)
       flx_dst_dep      = forc_aer(7)  + forc_aer(8)  + forc_aer(9)  + &
                          forc_aer(10) + forc_aer(11) + forc_aer(12) + &
-                         forc_aer(13) + forc_aer(14)
+                         forc_aer(13) + forc_aer(14) + forc_aer(15) + forc_aer(16)
 #else
 
       ! Original mapping for bulk aerosol deposition. phi and pho BC/OC
@@ -272,9 +286,11 @@ CONTAINS
       flx_dst_dep_dry3 = forc_aer(12)
       flx_dst_dep_wet4 = forc_aer(13)
       flx_dst_dep_dry4 = forc_aer(14)
+      flx_dst_dep_wet5 = forc_aer(15)
+      flx_dst_dep_dry5 = forc_aer(16)
       flx_dst_dep      = forc_aer(7)  + forc_aer(8)  + forc_aer(9)  + &
                          forc_aer(10) + forc_aer(11) + forc_aer(12) + &
-                         forc_aer(13) + forc_aer(14)
+                         forc_aer(13) + forc_aer(14) + forc_aer(15) + forc_aer(16)
 #endif
 
       ! aerosol deposition fluxes into top layer
@@ -291,6 +307,7 @@ CONTAINS
       mss_dst2(snl+1) = mss_dst2(snl+1) + (flx_dst_dep_dry2 + flx_dst_dep_wet2)*dtime
       mss_dst3(snl+1) = mss_dst3(snl+1) + (flx_dst_dep_dry3 + flx_dst_dep_wet3)*dtime
       mss_dst4(snl+1) = mss_dst4(snl+1) + (flx_dst_dep_dry4 + flx_dst_dep_wet4)*dtime
+      mss_dst5(snl+1) = mss_dst5(snl+1) + (flx_dst_dep_dry5 + flx_dst_dep_wet5)*dtime
 
    END SUBROUTINE AerosolFluxes
 
@@ -312,15 +329,27 @@ CONTAINS
          CALL mg2p_aerdep%forc_free_mem ()
       ENDIF
 
-      IF (DEF_Aerosol_Clim) THEN
-         ! climatology data
-         file_aerosol = trim(DEF_dir_runtime) // &
-            '/aerosol/aerosoldep_monthly_2000_mean_0.9x1.25_c090529.nc'
-      ELSE
-         ! yearly change data
-         file_aerosol = trim(DEF_dir_runtime) // &
-            '/aerosol/aerosoldep_monthly_1849-2001_0.9x1.25_c090529.nc'
-      ENDIF
+      ! dust05: select aerosol deposition source
+      SELECT CASE (trim(DEF_Aerosol_DepSource))
+      CASE ('WACCM')
+         IF (DEF_Aerosol_Clim) THEN
+            ! climatology data
+            file_aerosol = trim(DEF_dir_runtime) // &
+               '/aerosol/aerosoldep_monthly_2000_mean_0.9x1.25_c090529.nc'
+         ELSE
+            ! yearly change data
+            file_aerosol = '/stu01/guosy23/aero_dep/aerosoldep_WACCM.ensmean_monthly_hist_1849-2015_0.9x1.25_CMIP6_c180926.nc'
+         ENDIF
+         start_year = 1849
+         end_year   = 2015
+      CASE ('MERRA2')
+         ! MERRA-2 reanalysis deposition mapped to SNICAR 5 dust bins
+         ! same 16-variable layout as the WACCM file plus DSTX05WD/DSTX05DD
+         ! the file covers 1980-2020
+         file_aerosol = '/stu01/guosy23/aero_dep/MERRA2_Deposition_SNICAR5_1980_2020.nc'
+         start_year = 1980
+         end_year   = 2020
+      END SELECT
 
       CALL ncio_read_bcast_serial (file_aerosol, 'lat', lat)
       CALL ncio_read_bcast_serial (file_aerosol, 'lon', lon)
@@ -428,6 +457,25 @@ CONTAINS
       ! DSTX04DD , DSTX04 dry deposition flux at bottom
       CALL ncio_read_block_time (file_aerosol, 'DSTX04DD', grid_aerosol, itime, f_aerdep)
       CALL mg2p_aerdep%grid2pset (f_aerdep, forc_aerdep(14,:))
+
+      ! dust05: slots 15/16 = dust05 (10-100 um) wet/dry deposition
+      SELECT CASE (trim(DEF_Aerosol_DepSource))
+      CASE ('WACCM')
+         ! WACCM forcing has only 4 dust bins: dust05 deposition is zero
+         ! (forc_aerdep is only allocated on workers with patches)
+         IF (allocated(forc_aerdep)) THEN
+            forc_aerdep(15,:) = 0._r8
+            forc_aerdep(16,:) = 0._r8
+         ENDIF
+      CASE ('MERRA2')
+         ! DSTX05WD , dust05 wet deposition flux at bottom
+         CALL ncio_read_block_time (file_aerosol, 'DSTX05WD', grid_aerosol, itime, f_aerdep)
+         CALL mg2p_aerdep%grid2pset (f_aerdep, forc_aerdep(15,:))
+
+         ! DSTX05DD , dust05 dry deposition flux at bottom
+         CALL ncio_read_block_time (file_aerosol, 'DSTX05DD', grid_aerosol, itime, f_aerdep)
+         CALL mg2p_aerdep%grid2pset (f_aerdep, forc_aerdep(16,:))
+      END SELECT
 
 #ifdef RangeCheck
       !CALL check_block_data  ('aerosol', f_aerdep)

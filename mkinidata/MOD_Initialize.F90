@@ -1384,7 +1384,7 @@ ENDIF
                ,t_grnd(i),tleaf(i),ldew(i),ldew_rain(i),ldew_snow(i),fwet_snow(i),sag(i),scv(i)&
                ,snowdp(i),fveg(i),fsno(i),sigf(i),green(i),lai(i),sai(i),lai_old(i),coszen(i)&
                ,snw_rds(:,i),mss_bcpho(:,i),mss_bcphi(:,i),mss_ocpho(:,i),mss_ocphi(:,i)&
-               ,mss_dst1(:,i),mss_dst2(:,i),mss_dst3(:,i),mss_dst4(:,i)&
+               ,mss_dst1(:,i),mss_dst2(:,i),mss_dst3(:,i),mss_dst4(:,i),mss_dst5(:,i)&
                ,alb(1:,1:,i),ssun(1:,1:,i),ssha(1:,1:,i)&
                ,ssoi(1:,1:,i),ssno(1:,1:,i),ssno_lyr(1:,1:,:,i)&
 #ifdef HYPERSPECTRAL
@@ -1393,6 +1393,8 @@ ENDIF
                ,thermk(i),extkb(i),extkd(i)&
                ,trad(i),tref(i),qref(i),rst(i),emis(i),zol(i),rib(i)&
                ,ustar(i),qstar(i),tstar(i),fm(i),fh(i),fq(i)&
+               ,bbl_eff_rad(:,i),ice_density(:,i),lnd_ice_bc(:,i),albice(:,:,i),bare_ice_flg(i),idate&   !+CAW
+               ,cellA_snow(i), bioA(i), cellV(i), bioV(i), ocV(i), growth_period(i), t_snowtop(i), cellA_ice(i), growth_period_ice(i)  &
 #ifdef HYPERSPECTRAL
                ! New added: hyperspectral scheme
                ,clr_frac, cld_frac &

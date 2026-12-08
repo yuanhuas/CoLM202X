@@ -278,6 +278,7 @@ ENDIF
                         mss_dst2    (:,np)    = 0  !mass of dust species 2 in snow  (col,lyr) [kg]
                         mss_dst3    (:,np)    = 0  !mass of dust species 3 in snow  (col,lyr) [kg]
                         mss_dst4    (:,np)    = 0  !mass of dust species 4 in snow  (col,lyr) [kg]
+                        mss_dst5    (:,np)    = 0  !mass of dust species 5 in snow  (col,lyr) [kg]
                         ssno_lyr(:,:,:,np)    = 0  !snow layer absorption [-]
 
                         trad          (np)    = 0  !radiative temperature of surface [K]
@@ -631,6 +632,8 @@ ENDIF
                            mss_dst3  (:,np) = mss_dst3  (:,np) + mss_dst3_  (:,frnp_(k)) &
                                             * lccpct_np(patchclass_(frnp_(k)))/sum_lccpct_np
                            mss_dst4  (:,np) = mss_dst4  (:,np) + mss_dst4_  (:,frnp_(k)) &
+                                            * lccpct_np(patchclass_(frnp_(k)))/sum_lccpct_np
+                           mss_dst5  (:,np) = mss_dst5  (:,np) + mss_dst5_  (:,frnp_(k)) &
                                             * lccpct_np(patchclass_(frnp_(k)))/sum_lccpct_np
                            ssno_lyr  (:,:,:,np) = ssno_lyr (:,:,:,np) + ssno_lyr_ (:,:,:,frnp_(k)) &
                                                 * lccpct_np(patchclass_(frnp_(k)))/sum_lccpct_np

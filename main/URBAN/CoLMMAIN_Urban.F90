@@ -136,7 +136,7 @@
          ! SNICAR snow model related
            snw_rds      ,ssno                                     ,&
            mss_bcpho    ,mss_bcphi    ,mss_ocpho    ,mss_ocphi    ,&
-           mss_dst1     ,mss_dst2     ,mss_dst3     ,mss_dst4     ,&
+           mss_dst1     ,mss_dst2     ,mss_dst3     ,mss_dst4, mss_dst5     ,&
 
 #if (defined CaMa_Flood) || (defined GridRiverLakeFlow)
            ! flood depth [mm], flood fraction[0-1],
@@ -437,7 +437,7 @@
         mss_dst1  ( maxsnl+1:0 ) ,&! mass of dust species 1 in snow  (col,lyr) [kg]
         mss_dst2  ( maxsnl+1:0 ) ,&! mass of dust species 2 in snow  (col,lyr) [kg]
         mss_dst3  ( maxsnl+1:0 ) ,&! mass of dust species 3 in snow  (col,lyr) [kg]
-        mss_dst4  ( maxsnl+1:0 ) ,&! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst4  ( maxsnl+1:0 ), mss_dst5  ( maxsnl+1:0 ) ,&! mass of dust species 4/5 in snow  (col,lyr) [kg]
         ssno   (2,2,maxsnl+1:1 ) ,&! snow layer absorption [-]
 
         fveg                  ,&! fraction of vegetation cover
@@ -694,7 +694,7 @@
 
    ! For SNICAR snow model
    !----------------------------------------------------------------------
-   real(r8) forc_aer        ( 14 )  !aerosol deposition from atmosphere model (grd,aer) [kg m-1 s-1]
+   real(r8) forc_aer        ( 16 )  !aerosol deposition from atmosphere model (grd,aer) [kg m-1 s-1]  (dust05: 14->16)
    real(r8) snofrz    (maxsnl+1:0)  !snow freezing rate (col,lyr) [kg m-2 s-1]
    real(r8) sabg_lyr  (maxsnl+1:1)  !snow layer absorption [W/m-2]
 
@@ -1088,7 +1088,7 @@
 ! SNICAR model variables
          forc_aer                                                                       ,&
          mss_bcpho(lbsn:0)  ,mss_bcphi(lbsn:0)  ,mss_ocpho(lbsn:0)  ,mss_ocphi(lbsn:0)  ,&
-         mss_dst1 (lbsn:0)  ,mss_dst2 (lbsn:0)  ,mss_dst3 (lbsn:0)  ,mss_dst4 (lbsn:0)  ,&
+         mss_dst1 (lbsn:0)  ,mss_dst2 (lbsn:0)  ,mss_dst3 (lbsn:0)  ,mss_dst4 (lbsn:0), mss_dst5 (lbsn:0)  ,&
 ! END SNICAR model variables
 
          ! output

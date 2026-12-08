@@ -161,6 +161,8 @@ OBJS_BASIC =    \
 				 MOD_HighRes_Parameters.o        \
 				 MOD_3DCanopyRadiation.o         \
 				 MOD_Aerosol.o                   \
+				 MOD_SnowAlgae.o                 \
+				 MOD_SnicarData.o                \
 				 MOD_SnowSnicar.o                \
 				 MOD_Albedo.o                    \
 				 MOD_SnowSnicar_HiRes.o          \
