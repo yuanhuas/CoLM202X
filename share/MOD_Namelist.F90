@@ -398,16 +398,16 @@ MODULE MOD_Namelist
    character(len=256) :: DEF_file_snowoptics  = 'null'
    character(len=256) :: DEF_file_snowaging   = 'null'
 
-   ! .true. for running land ice part of SNICAR model          +CAW
+   ! .true. for running land ice part of SNICAR model
    logical :: use_snicar_lndice               = .false.
 
-   ! .true. for read Greenland bare ice physical properties    +CAW
+   ! .true. for read Greenland bare ice physical properties
    logical :: DEF_GrIS_Readin                 = .false.
 
-   ! .true. for using algae concentration of SNICAR model      +ALG
+   ! .true. for using algae concentration of SNICAR model
    logical :: use_snicar_algae                = .false.
 
-   ! Greenland bare ice physical properties file               +CAW
+   ! Greenland bare ice physical properties file
    character(len=256) :: DEF_file_icephyprop  = 'null'
 
    ! ----- Hyperspectral related -----
@@ -705,21 +705,21 @@ MODULE MOD_Namelist
       logical :: scv                              = .true.
       logical :: snowdp                           = .true.
       logical :: fsno                             = .true.
-      logical :: bbl_eff_rad                      = .true. !+CAW
-      logical :: ice_density                      = .true. !+CAW
-      logical :: lnd_ice_bc                       = .true. !+CAW
-      logical :: albice                           = .true. !+CAW
-      logical :: bare_ice_flg                     = .true. !+CAW
-      logical :: cellA_snow                       = .true. !+ALG
-      logical :: bioA                             = .true. !+ALG
-      logical :: cellV                            = .true. !+ALG
-      logical :: bioV                             = .true. !+ALG
-      logical :: ocV                              = .true. !+ALG
-      logical :: growth_period                    = .true. !+ALG
-      logical :: t_snowtop                        = .true. !+ALG
-      logical :: cellA_ice                        = .true. !+ALG
-      logical :: growth_period_ice                = .true. !+ALG
-      logical :: pg_snow                          = .true. !+ALG
+      logical :: bbl_eff_rad                      = .true.
+      logical :: ice_density                      = .true.
+      logical :: lnd_ice_bc                       = .true.
+      logical :: albice                           = .true.
+      logical :: bare_ice_flg                     = .true.
+      logical :: cellA_snow                       = .true.
+      logical :: bioA                             = .true.
+      logical :: cellV                            = .true.
+      logical :: bioV                             = .true.
+      logical :: ocV                              = .true.
+      logical :: growth_period                    = .true.
+      logical :: t_snowtop                        = .true.
+      logical :: cellA_ice                        = .true.
+      logical :: growth_period_ice                = .true.
+      logical :: pg_snow                          = .true.
       logical :: frcsat                           = .true.
       logical :: sigf                             = .true.
       logical :: green                            = .true.
@@ -1421,9 +1421,9 @@ CONTAINS
       DEF_USE_OZONESTRESS,                     &
       DEF_USE_OZONEDATA,                       &
       DEF_USE_SNICAR,                          &
-      use_snicar_lndice,                       &  !+CAW
-      DEF_GrIS_Readin,                         &  !+CAW
-      use_snicar_algae,                        &  !+ALG
+      use_snicar_lndice,                       &
+      DEF_GrIS_Readin,                         &
+      use_snicar_algae,                        &
       DEF_Aerosol_Readin,                      &
       DEF_Aerosol_Clim,                        &
       DEF_Aerosol_DepSource,                   &
@@ -1480,7 +1480,7 @@ CONTAINS
       DEF_file_WaterTable,                     &
 
       DEF_file_snowoptics,                     &
-      DEF_file_icephyprop,                     &  !+CAW
+      DEF_file_icephyprop,                     &
       DEF_file_snowaging ,                     &
 
       DEF_CaMa_Namelist,                       &
@@ -1802,7 +1802,7 @@ CONTAINS
          ! dust05: optics table with dust05 (10-100 um) properties added
          ! (ext_cff_mss/ss_alb/asm_prm_dust05, mean of sah dir/dif mlw)
          DEF_file_snowoptics = '/stu01/guosy23/aero_dep/snicar_optics_5bnd_mam_c211006_dust05.nc'
-         DEF_file_icephyprop = '/stu01/guosy23/SNICAR_ADv4_updating/GrIS_iceproperties.nc'          !+CAW
+         DEF_file_icephyprop = '/stu01/guosy23/SNICAR_ADv4_updating/GrIS_iceproperties.nc'
          DEF_file_snowaging  = trim(DEF_dir_runtime)//'/snicar/snicar_drdt_bst_fit_60_c070416.nc'
 
 ! ----- Aerosol deposition source check -----
@@ -1822,21 +1822,21 @@ CONTAINS
                write(*,*) 'DEF_Aerosol_Readin is set to false automatically.'
             ENDIF
 
-            IF (DEF_GrIS_Readin) THEN  !+CAW
+            IF (DEF_GrIS_Readin) THEN
                DEF_GrIS_Readin = .false.
                write(*,*) '                  *****                  '
                write(*,*) 'Warning: DEF_GrIS_Readin is not needed for DEF_USE_SNICAR off. '
                write(*,*) 'DEF_GrIS_Readin is set to false automatically.'
             ENDIF
 
-            IF (use_snicar_lndice) THEN  !+CAW
+            IF (use_snicar_lndice) THEN
                use_snicar_lndice = .false.
                write(*,*) '                  *****                  '
                write(*,*) 'Warning: use_snicar_lndice is not needed for DEF_USE_SNICAR off. '
                write(*,*) 'use_snicar_lndice is set to false automatically.'
             ENDIF
 
-            IF (use_snicar_algae) THEN  !+ALG
+            IF (use_snicar_algae) THEN
                use_snicar_algae = .false.
                write(*,*) '                  *****                  '
                write(*,*) 'Warning: use_snicar_algae is not needed for DEF_USE_SNICAR off. '
@@ -2307,11 +2307,11 @@ ENDIF
       CALL mpi_bcast (DEF_file_WaterTable                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
 
       CALL mpi_bcast (DEF_USE_SNICAR                         ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
-      CALL mpi_bcast (use_snicar_lndice                      ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)  !+CAW
-      CALL mpi_bcast (DEF_GrIS_Readin                        ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)  !+CAW
-      CALL mpi_bcast (use_snicar_algae                       ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)  !+ALG
+      CALL mpi_bcast (use_snicar_lndice                      ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
+      CALL mpi_bcast (DEF_GrIS_Readin                        ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
+      CALL mpi_bcast (use_snicar_algae                       ,1   ,mpi_logical   ,p_address_master ,p_comm_glb ,p_err)
       CALL mpi_bcast (DEF_file_snowoptics                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
-      CALL mpi_bcast (DEF_file_icephyprop                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)  !+CAW
+      CALL mpi_bcast (DEF_file_icephyprop                    ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
       CALL mpi_bcast (DEF_file_snowaging                     ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
 
       CALL mpi_bcast (DEF_CaMa_Namelist                      ,256 ,mpi_character ,p_address_master ,p_comm_glb ,p_err)
@@ -2624,21 +2624,21 @@ ENDIF
       CALL sync_hist_vars_one (DEF_hist_vars%scv         , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%snowdp      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%fsno        , set_defaults)
-      CALL sync_hist_vars_one (DEF_hist_vars%bbl_eff_rad , set_defaults) !+CAW
-      CALL sync_hist_vars_one (DEF_hist_vars%ice_density , set_defaults) !+CAW
-      CALL sync_hist_vars_one (DEF_hist_vars%lnd_ice_bc  , set_defaults) !+CAW
-      CALL sync_hist_vars_one (DEF_hist_vars%albice      , set_defaults) !+CAW
-      CALL sync_hist_vars_one (DEF_hist_vars%bare_ice_flg, set_defaults) !+CAW
-      CALL sync_hist_vars_one (DEF_hist_vars%cellA_snow   , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%bioA         , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%cellV        , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%bioV         , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%ocV          , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%growth_period, set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%t_snowtop    , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%cellA_ice    , set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%growth_period_ice, set_defaults) !+ALG
-      CALL sync_hist_vars_one (DEF_hist_vars%pg_snow      , set_defaults) !+ALG
+      CALL sync_hist_vars_one (DEF_hist_vars%bbl_eff_rad , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%ice_density , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%lnd_ice_bc  , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%albice      , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%bare_ice_flg, set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cellA_snow  , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%bioA        , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cellV       , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%bioV        , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%ocV         , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%growth_period,set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%t_snowtop   , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cellA_ice   , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%growth_period_ice, set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%pg_snow     , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%frcsat      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%sigf        , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%green       , set_defaults)
@@ -3091,9 +3091,9 @@ ENDIF
       CALL sync_hist_vars_one (DEF_hist_vars%wliq_soisno , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%wice_soisno , set_defaults)
 
-      CALL sync_hist_vars_one (DEF_hist_vars%snw_rds    , set_defaults)
-      CALL sync_hist_vars_one (DEF_hist_vars%cnc_bc_srf , set_defaults)
-      CALL sync_hist_vars_one (DEF_hist_vars%cnc_dst_srf, set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%snw_rds     , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cnc_bc_srf  , set_defaults)
+      CALL sync_hist_vars_one (DEF_hist_vars%cnc_dst_srf , set_defaults)
 
       CALL sync_hist_vars_one (DEF_hist_vars%h2osoi      , set_defaults)
       CALL sync_hist_vars_one (DEF_hist_vars%qlayer      , set_defaults)

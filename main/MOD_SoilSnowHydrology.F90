@@ -63,7 +63,7 @@ CONTAINS
 ! SNICAR model variables
               forc_aer                                                        ,&
               mss_bcpho   ,mss_bcphi   ,mss_ocpho   ,mss_ocphi                ,&
-              mss_dst1    ,mss_dst2    ,mss_dst3    ,mss_dst4    ,mss_dst5     ,&
+              mss_dst1    ,mss_dst2    ,mss_dst3    ,mss_dst4    ,mss_dst5    ,&
               qflx_irrig_drip  ,qflx_irrig_flood ,qflx_irrig_paddy             )
 
 !=======================================================================
@@ -181,7 +181,8 @@ CONTAINS
         mss_dst1  (lb:0)        ,&! mass of dust species 1 in snow  (col,lyr) [kg]
         mss_dst2  (lb:0)        ,&! mass of dust species 2 in snow  (col,lyr) [kg]
         mss_dst3  (lb:0)        ,&! mass of dust species 3 in snow  (col,lyr) [kg]
-        mss_dst4  (lb:0), mss_dst5  (lb:0)   ! mass of dust species 4/5 in snow  (col,lyr) [kg]
+        mss_dst4  (lb:0)        ,&! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst5  (lb:0)          ! mass of dust species 5 in snow  (col,lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 ! END SNICAR model variables
 
@@ -553,7 +554,7 @@ ENDIF
 ! SNICAR model variables
               forc_aer                                                        ,&
               mss_bcpho   ,mss_bcphi   ,mss_ocpho   ,mss_ocphi                ,&
-              mss_dst1    ,mss_dst2    ,mss_dst3    ,mss_dst4    ,mss_dst5     ,&
+              mss_dst1    ,mss_dst2    ,mss_dst3    ,mss_dst4    ,mss_dst5    ,&
 !  irrigation variable
               qflx_irrig_drip  ,qflx_irrig_flood ,qflx_irrig_paddy             )
 
@@ -693,7 +694,8 @@ ENDIF
         mss_dst1  (lb:0), &! mass of dust species 1 in snow  (col,lyr) [kg]
         mss_dst2  (lb:0), &! mass of dust species 2 in snow  (col,lyr) [kg]
         mss_dst3  (lb:0), &! mass of dust species 3 in snow  (col,lyr) [kg]
-        mss_dst4  (lb:0), mss_dst5  (lb:0)   ! mass of dust species 4/5 in snow  (col,lyr) [kg]
+        mss_dst4  (lb:0), &! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst5  (lb:0)   ! mass of dust species 5 in snow  (col,lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 ! END SNICAR model variables
 
@@ -1465,7 +1467,8 @@ ENDIF
         mss_dst1  (lb:0), &! mass of dust species 1 in snow  (col,lyr) [kg]
         mss_dst2  (lb:0), &! mass of dust species 2 in snow  (col,lyr) [kg]
         mss_dst3  (lb:0), &! mass of dust species 3 in snow  (col,lyr) [kg]
-        mss_dst4  (lb:0), mss_dst5  (lb:0)   ! mass of dust species 4/5 in snow  (col,lyr) [kg]
+        mss_dst4  (lb:0), &! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst5  (lb:0)   ! mass of dust species 5 in snow  (col,lyr) [kg]
 !  Aerosol Fluxes (Jan. 07, 2023)
 
 !-------------------------- Local Variables ----------------------------

@@ -1062,7 +1062,8 @@ CONTAINS
         mss_dst1  (maxsnl+1:0), &! mass of dust species 1 in snow  (lyr) [kg]
         mss_dst2  (maxsnl+1:0), &! mass of dust species 2 in snow  (lyr) [kg]
         mss_dst3  (maxsnl+1:0), &! mass of dust species 3 in snow  (lyr) [kg]
-        mss_dst4  (maxsnl+1:0), mss_dst5  (maxsnl+1:0)   ! mass of dust species 4/5 in snow  (lyr) [kg]
+        mss_dst4  (maxsnl+1:0), &! mass of dust species 4 in snow  (lyr) [kg]
+        mss_dst5  (maxsnl+1:0)   ! mass of dust species 5 in snow  (lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 
 !-------------------------- Local Variables ----------------------------

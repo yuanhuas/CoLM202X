@@ -45,9 +45,9 @@ MODULE MOD_Vars_1DForcing
    real(r8), allocatable :: forc_hpbl  (:)   ! atmospheric boundary layer height [m]
    real(r8), allocatable :: forc_aerdep(:,:) ! atmospheric aerosol deposition data [kg/m/s]
 
-   real(r8), allocatable :: bbl_eff_rad_initial(:,:)   ! effective airbubble radii within the ice  +CAW
-   real(r8), allocatable :: ice_density_initial(:,:)   ! ice density  +CAW
-   real(r8), allocatable :: lnd_ice_bc_initial(:,:)    ! equivalent BC +CAW
+   real(r8), allocatable :: bbl_eff_rad_initial(:,:)   ! effective airbubble radii within the ice
+   real(r8), allocatable :: ice_density_initial(:,:)   ! ice density
+   real(r8), allocatable :: lnd_ice_bc_initial(:,:)    ! equivalent BC
 
 
 ! PUBLIC MEMBER FUNCTIONS:
@@ -110,9 +110,9 @@ CONTAINS
             allocate (forc_aerdep(16,numpatch) ) ! atmospheric aerosol deposition data [kg/m/s]
 
             IF (DEF_GrIS_Readin) THEN
-               allocate (bbl_eff_rad_initial(3,numpatch) ) ! effective airbubble radii within the ice  +CAW
-               allocate (ice_density_initial(3,numpatch) ) ! ice density  +CAW
-               allocate (lnd_ice_bc_initial(3,numpatch) )  ! equivalent BC +CAW
+               allocate (bbl_eff_rad_initial(3,numpatch) ) ! effective airbubble radii within the ice
+               allocate (ice_density_initial(3,numpatch) ) ! ice density
+               allocate (lnd_ice_bc_initial (3,numpatch) ) ! equivalent BC
             ENDIF
 
          ENDIF
@@ -169,9 +169,9 @@ CONTAINS
             deallocate ( forc_aerdep ) ! atmospheric aerosol deposition data [kg/m/s]
 
             IF (DEF_GrIS_Readin) THEN
-               deallocate (bbl_eff_rad_initial ) ! effective airbubble radii within the ice  +CAW
-               deallocate (ice_density_initial ) ! ice density  +CAW
-               deallocate (lnd_ice_bc_initial )  ! equivalent BC +CAW
+               deallocate (bbl_eff_rad_initial ) ! effective airbubble radii within the ice
+               deallocate (ice_density_initial ) ! ice density
+               deallocate (lnd_ice_bc_initial  ) ! equivalent BC
             ENDIF
 
          ENDIF

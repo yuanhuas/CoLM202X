@@ -109,23 +109,23 @@ MODULE MOD_Vars_1DAccFluxes
    real(r8), allocatable :: a_rain      (:)
    real(r8), allocatable :: a_snow      (:)
 
-   real(r8), allocatable :: a_bbl_eff_rad  (:,:)   !+CAW
-   real(r8), allocatable :: a_ice_density  (:,:)   !+CAW
-   real(r8), allocatable :: a_lnd_ice_bc   (:,:)   !+CAW
-   real(r8), allocatable :: a_albice       (:,:,:) !+CAW
-   real(r8), allocatable :: a_bare_ice_flg (:)     !+CAW
+   real(r8), allocatable :: a_bbl_eff_rad      (:,:)
+   real(r8), allocatable :: a_ice_density      (:,:)
+   real(r8), allocatable :: a_lnd_ice_bc       (:,:)
+   real(r8), allocatable :: a_albice         (:,:,:)
+   real(r8), allocatable :: a_bare_ice_flg       (:)
 
-   real(r8), allocatable :: a_cellA_snow (:)  !+CAW
-   real(r8), allocatable :: a_cellA_ice (:)  !+CAW
-   real(r8), allocatable :: a_bioA  (:)  !+CAW
-   real(r8), allocatable :: a_cellV (:)  !+CAW
-   real(r8), allocatable :: a_bioV  (:)  !+CAW
-   real(r8), allocatable :: a_ocV   (:)  !+CAW
-   real(r8), allocatable :: a_growth_period (:)   !+CAW
-   real(r8), allocatable :: a_growth_period_ice (:)   !+CAW
-   real(r8), allocatable :: a_t_snowtop (:)   !+CAW
+   real(r8), allocatable :: a_cellA_snow         (:)
+   real(r8), allocatable :: a_cellA_ice          (:)
+   real(r8), allocatable :: a_bioA               (:)
+   real(r8), allocatable :: a_cellV              (:)
+   real(r8), allocatable :: a_bioV               (:)
+   real(r8), allocatable :: a_ocV                (:)
+   real(r8), allocatable :: a_growth_period      (:)
+   real(r8), allocatable :: a_growth_period_ice  (:)
+   real(r8), allocatable :: a_t_snowtop          (:)
 
-   real(r8), allocatable :: a_pg_snow (:)   !+CAW
+   real(r8), allocatable :: a_pg_snow            (:)
 
    real(r8), allocatable :: a_o3uptakesun(:)
    real(r8), allocatable :: a_o3uptakesha(:)
@@ -514,8 +514,8 @@ MODULE MOD_Vars_1DAccFluxes
    real(r8), allocatable :: a_wice_soisno (:,:)
    real(r8), allocatable :: a_snw_rds     (:,:)
    real(r8), allocatable :: a_snw_rds_cnt (:,:) ! steps with an existing snow layer
-   real(r8), allocatable :: a_cnc_bc_srf  (:)
-   real(r8), allocatable :: a_cnc_dst_srf (:)
+   real(r8), allocatable :: a_cnc_bc_srf    (:)
+   real(r8), allocatable :: a_cnc_dst_srf   (:)
    real(r8), allocatable :: a_h2osoi      (:,:)
    real(r8), allocatable :: a_qlayer      (:,:)
    real(r8), allocatable :: a_lake_deficit  (:)
@@ -722,23 +722,23 @@ CONTAINS
             allocate (a_rain      (numpatch))
             allocate (a_snow      (numpatch))
 
-            allocate (a_bbl_eff_rad (3,numpatch)) !+CAW
-            allocate (a_ice_density (3,numpatch)) !+CAW
-            allocate (a_lnd_ice_bc  (3,numpatch)) !+CAW
-            allocate (a_albice    (2,2,numpatch)) !+CAW
-            allocate (a_bare_ice_flg  (numpatch)) !+CAW
+            allocate (a_bbl_eff_rad     (3,numpatch))
+            allocate (a_ice_density     (3,numpatch))
+            allocate (a_lnd_ice_bc      (3,numpatch))
+            allocate (a_albice        (2,2,numpatch))
+            allocate (a_bare_ice_flg      (numpatch))
 
-            allocate (a_cellA_snow  (numpatch))  !+CAW
-            allocate (a_cellA_ice  (numpatch))  !+CAW
-            allocate (a_bioA   (numpatch))  !+CAW
-            allocate (a_cellV  (numpatch))  !+CAW
-            allocate (a_bioV   (numpatch))  !+CAW
-            allocate (a_ocV    (numpatch))  !+CAW
-            allocate (a_growth_period  (numpatch))  !+CAW
-            allocate (a_growth_period_ice  (numpatch))  !+CAW
-            allocate (a_t_snowtop  (numpatch))  !+CAW
+            allocate (a_cellA_snow        (numpatch))
+            allocate (a_cellA_ice         (numpatch))
+            allocate (a_bioA              (numpatch))
+            allocate (a_cellV             (numpatch))
+            allocate (a_bioV              (numpatch))
+            allocate (a_ocV               (numpatch))
+            allocate (a_growth_period     (numpatch))
+            allocate (a_growth_period_ice (numpatch))
+            allocate (a_t_snowtop         (numpatch))
 
-            allocate (a_pg_snow  (numpatch))  !+CAW
+            allocate (a_pg_snow           (numpatch))
 
             allocate (a_o3uptakesun(numpatch))
             allocate (a_o3uptakesha(numpatch))
@@ -1126,10 +1126,10 @@ CONTAINS
             allocate (a_t_soisno    (maxsnl+1:nl_soil,numpatch))
             allocate (a_wliq_soisno (maxsnl+1:nl_soil,numpatch))
             allocate (a_wice_soisno (maxsnl+1:nl_soil,numpatch))
-            allocate (a_snw_rds     (maxsnl+1:0,numpatch))
-            allocate (a_snw_rds_cnt (maxsnl+1:0,numpatch))
-            allocate (a_cnc_bc_srf  (numpatch))
-            allocate (a_cnc_dst_srf (numpatch))
+            allocate (a_snw_rds     (maxsnl+1:0,      numpatch))
+            allocate (a_snw_rds_cnt (maxsnl+1:0,      numpatch))
+            allocate (a_cnc_bc_srf                   (numpatch))
+            allocate (a_cnc_dst_srf                  (numpatch))
             allocate (a_h2osoi      (1:nl_soil,       numpatch))
             allocate (a_qlayer      (0:nl_soil,       numpatch))
             allocate (a_lake_deficit                 (numpatch))
@@ -1342,23 +1342,23 @@ CONTAINS
             deallocate (a_rain      )
             deallocate (a_snow      )
 
-            deallocate (a_bbl_eff_rad ) !+CAW
-            deallocate (a_ice_density ) !+CAW
-            deallocate (a_lnd_ice_bc ) !+CAW
-            deallocate (a_albice ) !+CAW
-            deallocate (a_bare_ice_flg ) !+CAW
+            deallocate (a_bbl_eff_rad       )
+            deallocate (a_ice_density       )
+            deallocate (a_lnd_ice_bc        )
+            deallocate (a_albice            )
+            deallocate (a_bare_ice_flg      )
 
-            deallocate (a_cellA_snow )
-            deallocate (a_cellA_ice )
-            deallocate (a_bioA )
-            deallocate (a_cellV )
-            deallocate (a_bioV )
-            deallocate (a_ocV )
-            deallocate (a_growth_period )
+            deallocate (a_cellA_snow        )
+            deallocate (a_cellA_ice         )
+            deallocate (a_bioA              )
+            deallocate (a_cellV             )
+            deallocate (a_bioV              )
+            deallocate (a_ocV               )
+            deallocate (a_growth_period     )
             deallocate (a_growth_period_ice )
-            deallocate (a_t_snowtop )
+            deallocate (a_t_snowtop         )
 
-            deallocate (a_pg_snow )
+            deallocate (a_pg_snow           )
 
             deallocate (a_o3uptakesun)
             deallocate (a_o3uptakesha)
@@ -1963,23 +1963,23 @@ CONTAINS
             a_rain      (:) = spval
             a_snow      (:) = spval
 
-            a_bbl_eff_rad    (:,:) = spval !+CAW
-            a_ice_density    (:,:) = spval !+CAW
-            a_lnd_ice_bc     (:,:) = spval !+CAW
-            a_albice       (:,:,:) = spval !+CAW
-            a_bare_ice_flg     (:) = spval !+CAW
+            a_bbl_eff_rad    (:,:) = spval
+            a_ice_density    (:,:) = spval
+            a_lnd_ice_bc     (:,:) = spval
+            a_albice       (:,:,:) = spval
+            a_bare_ice_flg     (:) = spval
 
-            a_cellA_snow     (:) = spval
-            a_cellA_ice     (:) = spval
-            a_bioA      (:) = spval
-            a_cellV     (:) = spval
-            a_bioV      (:) = spval
-            a_ocV       (:) = spval
-            a_growth_period     (:) = spval
-            a_growth_period_ice     (:) = spval
-            a_t_snowtop  (:) = spval
+            a_cellA_snow       (:) = spval
+            a_cellA_ice        (:) = spval
+            a_bioA             (:) = spval
+            a_cellV            (:) = spval
+            a_bioV             (:) = spval
+            a_ocV              (:) = spval
+            a_growth_period    (:) = spval
+            a_growth_period_ice(:) = spval
+            a_t_snowtop        (:) = spval
 
-            a_pg_snow  (:) = spval
+            a_pg_snow          (:) = spval
 
             a_o3uptakesun(:) = spval
             a_o3uptakesha(:) = spval
@@ -2368,8 +2368,8 @@ CONTAINS
             a_wice_soisno  (:,:) = spval
             a_snw_rds      (:,:) = spval
             a_snw_rds_cnt  (:,:) = 0.
-            a_cnc_bc_srf   (:) = spval
-            a_cnc_dst_srf  (:) = spval
+            a_cnc_bc_srf     (:) = spval
+            a_cnc_dst_srf    (:) = spval
             a_h2osoi       (:,:) = spval
             a_qlayer       (:,:) = spval
             a_lake_deficit   (:) = spval
@@ -2699,23 +2699,23 @@ CONTAINS
             CALL acc1d (forc_rain, a_rain )
             CALL acc1d (forc_snow, a_snow )
 
-            CALL acc2d (bbl_eff_rad  , a_bbl_eff_rad  ) !+CAW
-            CALL acc2d (ice_density  , a_ice_density  ) !+CAW
-            CALL acc2d (lnd_ice_bc   , a_lnd_ice_bc   ) !+CAW
-            CALL acc3d (albice       , a_albice       ) !+CAW
-            CALL acc1d (bare_ice_flg , a_bare_ice_flg ) !+CAW
+            CALL acc2d (bbl_eff_rad      , a_bbl_eff_rad       )
+            CALL acc2d (ice_density      , a_ice_density       )
+            CALL acc2d (lnd_ice_bc       , a_lnd_ice_bc        )
+            CALL acc3d (albice           , a_albice            )
+            CALL acc1d (bare_ice_flg     , a_bare_ice_flg      )
 
-            CALL acc1d (cellA_snow , a_cellA_snow )  !+CAW
-            CALL acc1d (cellA_ice , a_cellA_ice )  !+CAW
-            CALL acc1d (bioA  , a_bioA  )  !+CAW
-            CALL acc1d (cellV , a_cellV )  !+CAW
-            CALL acc1d (bioV  , a_bioV  )  !+CAW
-            CALL acc1d (ocV   , a_ocV   )  !+CAW
-            CALL acc1d (growth_period , a_growth_period )  !+CAW
-            CALL acc1d (growth_period_ice , a_growth_period_ice )  !+CAW
-            CALL acc1d (t_snowtop , a_t_snowtop )  !+CAW
+            CALL acc1d (cellA_snow       , a_cellA_snow        )
+            CALL acc1d (cellA_ice        , a_cellA_ice         )
+            CALL acc1d (bioA             , a_bioA              )
+            CALL acc1d (cellV            , a_cellV             )
+            CALL acc1d (bioV             , a_bioV              )
+            CALL acc1d (ocV              , a_ocV               )
+            CALL acc1d (growth_period    , a_growth_period     )
+            CALL acc1d (growth_period_ice, a_growth_period_ice )
+            CALL acc1d (t_snowtop        , a_t_snowtop         )
 
-            CALL acc1d (pg_snow , a_pg_snow )  !+CAW
+            CALL acc1d (pg_snow          , a_pg_snow           )
 
             IF (DEF_USE_OZONESTRESS)THEN
                CALL acc1d(o3uptakesun,a_o3uptakesun)

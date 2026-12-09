@@ -288,7 +288,8 @@ CONTAINS
             allocate (mss_dst1_         (maxsnl+1:0,numpatch))
             allocate (mss_dst2_         (maxsnl+1:0,numpatch))
             allocate (mss_dst3_         (maxsnl+1:0,numpatch))
-            allocate (mss_dst4_         (maxsnl+1:0,numpatch), mss_dst5_         (maxsnl+1:0,numpatch))
+            allocate (mss_dst4_         (maxsnl+1:0,numpatch))
+            allocate (mss_dst5_         (maxsnl+1:0,numpatch))
             allocate (ssno_lyr_     (2,2,maxsnl+1:1,numpatch))
 
             allocate (trad_                        (numpatch))
@@ -1072,7 +1073,8 @@ ENDIF
             deallocate (mss_dst1_        )
             deallocate (mss_dst2_        )
             deallocate (mss_dst3_        )
-            deallocate (mss_dst4_, mss_dst5_     )
+            deallocate (mss_dst4_        )
+            deallocate (mss_dst5_        )
             deallocate (ssno_lyr_        )
 
             deallocate (trad_            )

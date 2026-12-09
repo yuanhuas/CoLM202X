@@ -32,7 +32,7 @@ SUBROUTINE init_snicar_data_monthly()
    USE MOD_LandPatch
    IMPLICIT NONE
 
-   real(r8), allocatable :: lat(:), lon(:)  
+   real(r8), allocatable :: lat(:), lon(:)
 
    file_snicar_data = '/stu01/guosy23/SNICAR_ADv4_updating/GrIS_grid_bareiceproperties_v2.nc'
 
@@ -48,7 +48,7 @@ SUBROUTINE init_snicar_data_monthly()
 END SUBROUTINE init_snicar_data_monthly
 
    ! ----------
-   SUBROUTINE update_snicar_data_monthly (idate) 
+   SUBROUTINE update_snicar_data_monthly (idate)
    !----------------------
    ! DESCRIPTION:
    !
@@ -87,51 +87,51 @@ END SUBROUTINE init_snicar_data_monthly
 
       ! 1) Read in 'snicaradv4_bbl_effrad'
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bbl_effrad', grid_snicar, itime-1, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bbl_effrad', grid_snicar, itime-1, f_xy_snicar)
       ENDIF
       CALL mg2p_snicar%grid2pset (f_xy_snicar, bbl_eff_rad_initial(1,:))
 
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bbl_effrad', grid_snicar, itime, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bbl_effrad', grid_snicar, itime, f_xy_snicar)
       ENDIF
       CALL mg2p_snicar%grid2pset (f_xy_snicar, bbl_eff_rad_initial(2,:))
 
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bbl_effrad', grid_snicar, itime+1, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bbl_effrad', grid_snicar, itime+1, f_xy_snicar)
       ENDIF
       CALL mg2p_snicar%grid2pset (f_xy_snicar, bbl_eff_rad_initial(3,:))
 
       ! 2) Read in 'snicaradv4_ice_rho'
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_ice_rho', grid_snicar, itime-1, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_ice_rho', grid_snicar, itime-1, f_xy_snicar)
       ENDIF
       CALL mg2p_snicar%grid2pset (f_xy_snicar, ice_density_initial(1,:))
 
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_ice_rho', grid_snicar, itime, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_ice_rho', grid_snicar, itime, f_xy_snicar)
       ENDIF
       CALL mg2p_snicar%grid2pset (f_xy_snicar, ice_density_initial(2,:))
 
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_ice_rho', grid_snicar, itime+1, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_ice_rho', grid_snicar, itime+1, f_xy_snicar)
       ENDIF
       CALL mg2p_snicar%grid2pset (f_xy_snicar, ice_density_initial(3,:))
 
       ! 3) Read in 'snicaradv4_bc_conc'
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bc_conc', grid_snicar, itime-1, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bc_conc', grid_snicar, itime-1, f_xy_snicar)
       ENDIF
 
       CALL mg2p_snicar%grid2pset (f_xy_snicar, lnd_ice_bc_initial(1,:))
 
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bc_conc', grid_snicar, itime, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bc_conc', grid_snicar, itime, f_xy_snicar)
       ENDIF
 
       CALL mg2p_snicar%grid2pset (f_xy_snicar, lnd_ice_bc_initial(2,:))
 
       IF (p_is_io) THEN
-         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bc_conc', grid_snicar, itime+1, f_xy_snicar) 
+         CALL ncio_read_block_time (file_snicar_data, 'snicaradv4_bc_conc', grid_snicar, itime+1, f_xy_snicar)
       ENDIF
 
       CALL mg2p_snicar%grid2pset (f_xy_snicar, lnd_ice_bc_initial(3,:))
@@ -139,7 +139,7 @@ END SUBROUTINE init_snicar_data_monthly
 #ifdef RangeCheck
       CALL check_vector_data ('bbl_eff_rad_initial', bbl_eff_rad_initial)
       CALL check_vector_data ('ice_density_initial', ice_density_initial)
-      CALL check_vector_data ('lnd_ice_bc_initial', lnd_ice_bc_initial)
+      CALL check_vector_data ('lnd_ice_bc_initial' , lnd_ice_bc_initial )
 #endif
 
    END SUBROUTINE update_snicar_data_monthly

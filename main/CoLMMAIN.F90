@@ -88,7 +88,8 @@ SUBROUTINE CoLMMAIN ( &
            snw_rds,      ssno_lyr,     &
            mss_bcpho,    mss_bcphi,    mss_ocpho,    mss_ocphi,    &
            mss_dst1,     mss_dst2,     mss_dst3,     mss_dst4,     mss_dst5,     &
-           bbl_eff_rad, ice_density, lnd_ice_bc, bbl_eff_rad_initial, ice_density_initial, lnd_ice_bc_initial, albice, bare_ice_flg, & !+CAW
+           !TODO@shuyang: need to tidy
+           bbl_eff_rad, ice_density, lnd_ice_bc, bbl_eff_rad_initial, ice_density_initial, lnd_ice_bc_initial, albice, bare_ice_flg, &
            cellA_snow, bioA, cellV, bioV, ocV, growth_period, t_snowtop,  cellA_ice, growth_period_ice, pg_snow, &
 
          ! additional diagnostic variables for output
@@ -383,9 +384,9 @@ SUBROUTINE CoLMMAIN ( &
         forc_rhoair ,&! density air [kg/m3]
         forc_hpbl   ,&! atmospheric boundary layer height [m]
         forc_aerdep(16),&!atmospheric aerosol deposition data [kg/m/s]  (dust05: 14->16)
-        bbl_eff_rad_initial(3) ,&!effective airbubble radii within the ice  +CAW
-        ice_density_initial(3) ,&!ice density  +CAW
-        lnd_ice_bc_initial(3)    !equivalent BC +CAW
+        bbl_eff_rad_initial(3) ,&!effective airbubble radii within the ice
+        ice_density_initial(3) ,&!ice density
+        lnd_ice_bc_initial(3)    !equivalent BC
 
 #if (defined CaMa_Flood) || (defined GridRiverLakeFlow)
    real(r8), intent(in)    :: fldfrc    !inundation fraction
@@ -474,8 +475,8 @@ SUBROUTINE CoLMMAIN ( &
         thermk      ,&! canopy gap fraction for tir radiation
         extkb       ,&! (k, g(mu)/mu) direct solar extinction coefficient
         extkd       ,&! diffuse and scattered diffuse PAR extinction coefficient
-        albice(2,2) ,&! ice albedo [-] +CAW
-        bare_ice_flg  ! ice fraction [-] +CAW
+        albice(2,2) ,&! ice albedo [-]
+        bare_ice_flg  ! ice fraction [-]
 
 
 ! additional diagnostic variables for output
@@ -582,9 +583,9 @@ SUBROUTINE CoLMMAIN ( &
         fh          ,&! integral of profile function for heat
         fq            ! integral of profile function for moisture
 
-   real(r8), intent(inout) :: bbl_eff_rad         ( 3 )  !effective airbubble radii within the ice  +CAW
-   real(r8), intent(inout) :: ice_density         ( 3 )  !ice density  +CAW
-   real(r8), intent(inout) :: lnd_ice_bc          ( 3 )  !equivalent BC  +CAW
+   real(r8), intent(inout) :: bbl_eff_rad         ( 3 )  !effective airbubble radii within the ice
+   real(r8), intent(inout) :: ice_density         ( 3 )  !ice density
+   real(r8), intent(inout) :: lnd_ice_bc          ( 3 )  !equivalent BC
    !!!
    real(r8), intent(inout) :: cellA_snow, bioA, cellV, bioV, ocV, growth_period, t_snowtop, growth_period_ice, cellA_ice
 
@@ -696,11 +697,12 @@ SUBROUTINE CoLMMAIN ( &
       ENDIF
 
 
-      ! bareice physical value +CAW
+      ! bareice physical value
+      !TODO@shuyang: need we set
       IF (DEF_GrIS_Readin) THEN
          bbl_eff_rad(:) = bbl_eff_rad_initial  ! read from outside forcing file
          ice_density(:) = ice_density_initial  ! read from outside forcing file
-         lnd_ice_bc(:)  = lnd_ice_bc_initial  ! read from outside forcing file
+         lnd_ice_bc(:)  = lnd_ice_bc_initial   ! read from outside forcing file
       ELSE
          bbl_eff_rad(:) = 436             ! manual setting
          ice_density(:) = 753             ! manual setting
@@ -1657,7 +1659,7 @@ SUBROUTINE CoLMMAIN ( &
                  mss_bcpho,mss_bcphi,mss_ocpho,mss_ocphi,&
                  mss_dst1,mss_dst2,mss_dst3,mss_dst4,mss_dst5,&
                  alb,ssun,ssha,ssoi,ssno,ssno_lyr,thermk,extkb,extkd,&
-                 bbl_eff_rad,ice_density,lnd_ice_bc,albice,bare_ice_flg,idate,cellA_snow,cellA_ice,snowdp) ! +CAW
+                 bbl_eff_rad,ice_density,lnd_ice_bc,albice,bare_ice_flg,idate,cellA_snow,cellA_ice,snowdp)
 #endif
          ENDIF
 

@@ -34,7 +34,7 @@ CONTAINS
                      ,thermk,extkb,extkd&
                      ,trad,tref,qref,rst,emis,zol,rib&
                      ,ustar,qstar,tstar,fm,fh,fq&
-                     ,bbl_eff_rad, ice_density, lnd_ice_bc, albice, bare_ice_flg, idate& !+CAW
+                     ,bbl_eff_rad, ice_density, lnd_ice_bc, albice, bare_ice_flg, idate&
                      ,cellA_snow, bioA, cellV, bioV, ocV, growth_period, t_snowtop, cellA_ice, growth_period_ice   &
 #ifdef HYPERSPECTRAL
                      ,clr_frac, cld_frac &
@@ -110,7 +110,7 @@ CONTAINS
          ipatch,                 &! patch index
          patchtype                ! index for land cover type [-]
 
-   integer, intent(in) :: idate(3)   ! next time-step /year/julian day/second in a day/ +CAW
+   integer, intent(in) :: idate(3)! next time-step /year/julian day/second in a day
 
    real(r8), intent(in) ::       &!
          fveg,                   &! fraction of vegetation cover
@@ -233,11 +233,11 @@ CONTAINS
          mss_dst4 ( maxsnl+1:0 ), mss_dst5 ( maxsnl+1:0 ), &! mass concentration of dust aerosol species 4 (col,lyr) [kg/kg]
          ssno_lyr (2,2,maxsnl+1:1 ), &! snow layer absorption [-]
 
-         bbl_eff_rad  (3) , &! effective airbubble radii within the ice +CAW
-         ice_density (3) , &! ice density  +CAW
-         lnd_ice_bc  (3) , &! equivalent BC +CAW
-         albice    (2,2) , &! ice albedo +CAW
-         bare_ice_flg    , &! ice fraction +CAW
+         bbl_eff_rad (3) , &! effective airbubble radii within the ice
+         ice_density (3) , &! ice density
+         lnd_ice_bc  (3) , &! equivalent BC
+         albice    (2,2) , &! ice albedo
+         bare_ice_flg    , &! ice fraction
 
                      ! Additional variables required by regional model (WRF & RSM)
                      ! ---------------------------------------------------------
@@ -717,11 +717,11 @@ CONTAINS
          cellA_ice = 0.
          growth_period_ice = 0.
 
-         !bbl_eff_rad (:)  = 0. !+CAW
-         !ice_density (:)  = 0. !+CAW
-         !lnd_ice_bc  (:)  = 0. !+CAW
-         !albice    (:,:)  = 0.0 !+CAW
-         !bare_ice_flg     = 0.0 !+CAW
+         !bbl_eff_rad (:)  = 0.
+         !ice_density (:)  = 0.
+         !lnd_ice_bc  (:)  = 0.
+         !albice    (:,:)  = 0.0
+         !bare_ice_flg     = 0.0
 
 #ifdef BGC
          totlitc                         = 0.0
@@ -1257,7 +1257,7 @@ CONTAINS
             mss_bcpho,mss_bcphi,mss_ocpho,mss_ocphi,&
             mss_dst1,mss_dst2,mss_dst3,mss_dst4,mss_dst5,&
             alb,ssun,ssha,ssoi,ssno,ssno_lyr,thermk,extkb,extkd,&
-            bbl_eff_rad,ice_density,lnd_ice_bc,albice,bare_ice_flg,idate,cellA_snow,cellA_ice,snowdp)   ! +CAW
+            bbl_eff_rad,ice_density,lnd_ice_bc,albice,bare_ice_flg,idate,cellA_snow,cellA_ice,snowdp)
 #endif
       ELSE                 !ocean grid
          t_soisno(:) = 300.

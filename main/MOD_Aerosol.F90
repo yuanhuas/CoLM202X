@@ -176,7 +176,7 @@ CONTAINS
 
    SUBROUTINE AerosolFluxes( dtime, snl, forc_aer, &
                              mss_bcphi  ,mss_bcpho  ,mss_ocphi  ,mss_ocpho ,&
-                             mss_dst1   ,mss_dst2   ,mss_dst3   ,mss_dst4   ,mss_dst5   )
+                             mss_dst1   ,mss_dst2   ,mss_dst3   ,mss_dst4  ,mss_dst5   )
 !-----------------------------------------------------------------------
 ! !DESCRIPTION:
 !  Compute aerosol fluxes through snowpack and aerosol deposition fluxes
@@ -338,6 +338,7 @@ CONTAINS
                '/aerosol/aerosoldep_monthly_2000_mean_0.9x1.25_c090529.nc'
          ELSE
             ! yearly change data
+            !TODO@shuyang: set it to runtime dir
             file_aerosol = '/stu01/guosy23/aero_dep/aerosoldep_WACCM.ensmean_monthly_hist_1849-2015_0.9x1.25_CMIP6_c180926.nc'
          ENDIF
          start_year = 1849

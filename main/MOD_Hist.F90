@@ -794,27 +794,28 @@ ENDIF
             a_qref, file_hist, 'f_qref', itime_in_file, sumarea, filter, &
             '2 m height air specific humidity','kg/kg')
 
-         ! effective airbubble radii within the ice +CAW
+         !TODO@shuyang: output when set namelist
+         ! effective airbubble radii within the ice
          CALL write_history_variable_3d ( DEF_hist_vars%bbl_eff_rad, &
             a_bbl_eff_rad, file_hist, 'f_bbl_eff_rad', itime_in_file, 'adgmon', 1, 3, sumarea, filter, &
             'effective airbubble radii within the ice','-')
 
-         ! ice density +CAW
+         ! ice density
          CALL write_history_variable_3d ( DEF_hist_vars%ice_density, &
             a_ice_density, file_hist, 'f_ice_density', itime_in_file, 'adgmon', 1, 3, sumarea, filter, &
             'ice density','-')
 
-         ! equivalent BC +CAW
+         ! equivalent BC
          CALL write_history_variable_3d ( DEF_hist_vars%lnd_ice_bc, &
             a_lnd_ice_bc, file_hist, 'f_lnd_ice_bc', itime_in_file, 'adgmon', 1, 3, sumarea, filter, &
             'equivalent BC','-')
 
-         ! ice albedo +CAW
+         ! ice albedo
          CALL write_history_variable_4d ( DEF_hist_vars%albice, &
             a_albice, file_hist, 'f_albice', itime_in_file, 'band', 1, 2, 'rtyp', 1, 2, sumarea, filter, &
             'ice albedo','-')
 
-         ! fraction of bareice +CAW
+         ! fraction of bareice
          CALL write_history_variable_2d ( DEF_hist_vars%bare_ice_flg, &
             a_bare_ice_flg, file_hist, 'f_bare_ice_flg', itime_in_file, sumarea, filter, &
             'fraction of bareice','-')

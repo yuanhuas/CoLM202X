@@ -1,3 +1,4 @@
+!TODO@shuyang: could move this part to extends dir
 !----------------------------------------------------------------------------
 ! MODULE NAME:
 !       SnowAlgae_Growth
@@ -24,7 +25,7 @@
 !       - SnowAlgae_Get_Results: Retrieve model results
 !
 !       - SnowAlgae_Growth__MAL: Malthusian model
-!       - SnowAlgae_Growth__XM: Logistic model  
+!       - SnowAlgae_Growth__XM: Logistic model
 !       - SnowAlgae_Growth__XMD: Logistic + radiation model
 !       - SnowAlgae_Growth__XMDF: Logistic + radiation + snowfall model
 !       ---------------------------------------------------------------------
@@ -54,12 +55,12 @@ module MOD_SnowAlgae
   ! Model Parameters
   !--------------------------------------------------------------------------
   real(r8), parameter :: inalg_s = 6.33_r8       ! initial cell conc. for snow ice algal [cells m-2]
-  real(r8), parameter :: gralg_s = 0.018_r8      ! growth rate for snow ice algal [hour-1]  
+  real(r8), parameter :: gralg_s = 0.018_r8      ! growth rate for snow ice algal [hour-1]
   real(r8), parameter :: capalg_s = 3.5e7_r8     ! carrying capacity for snow ice algal [cells m-2]
   real(r8), parameter :: volalg_s = 5.06e-9_r8   ! cell volume [mL cell-1]
 
   real(r8), parameter :: inalg_i = 3.95e4_r8       ! initial cell conc. for glacier ice algal [cells m-2]
-  real(r8), parameter :: gralg_i = 0.010_r8      ! growth rate for glacier ice algal [hour-1] 
+  real(r8), parameter :: gralg_i = 0.010_r8      ! growth rate for glacier ice algal [hour-1]
   real(r8), parameter :: capalg_i = 2.9e8_r8     ! carrying capacity for glacier ice algal [cells m-2]
 
   real(r8), parameter :: abstmp = 273.14999_r8   ! absolute temperature [K]
@@ -158,7 +159,7 @@ end subroutine Algae_Growth_Model
     else
         gp_xmdf = gp_xmdf
     end if
-    
+
     ! logistic model
     if (snowdp < 0.01_r8 ) then
         cellA_xmdf = 0.0_r8
@@ -216,7 +217,7 @@ end subroutine Algae_Growth_Model
     else
         gp_xmdf = gp_xmdf
     end if
-    
+
     ! logistic model
     if ( patchtype /= 3 ) then
         cellA_xmdf = 0.0_r8
@@ -227,7 +228,7 @@ end subroutine Algae_Growth_Model
     ! cal depth factor to reduce cell concentration by new snow cover
     if (pg_snow > 0.0_r8) then
         dpfct = min( ( pg_snow * 3600.0_r8 * 1000.0_r8 ) / (snden * 20.0_r8), 1.0_r8 )
-        
+
         ! re-cal growth time from calculated algal cell concentration and dpfct
         cellA_xmdf  = max( cellA_xmdf * (1.0_r8 - dpfct), inalg_i )
 

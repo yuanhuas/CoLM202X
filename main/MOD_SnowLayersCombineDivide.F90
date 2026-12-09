@@ -739,7 +739,8 @@ CONTAINS
         mss_dst1  (lb:0), &! mass of dust species 1 in snow  (col,lyr) [kg]
         mss_dst2  (lb:0), &! mass of dust species 2 in snow  (col,lyr) [kg]
         mss_dst3  (lb:0), &! mass of dust species 3 in snow  (col,lyr) [kg]
-        mss_dst4  (lb:0), mss_dst5  (lb:0)   ! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst4  (lb:0), &! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst5  (lb:0)   ! mass of dust species 5 in snow  (col,lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 
 !-------------------------- Local Variables ----------------------------
@@ -1008,7 +1009,8 @@ CONTAINS
         mss_dst1  (lb:0), &! mass of dust species 1 in snow  (col,lyr) [kg]
         mss_dst2  (lb:0), &! mass of dust species 2 in snow  (col,lyr) [kg]
         mss_dst3  (lb:0), &! mass of dust species 3 in snow  (col,lyr) [kg]
-        mss_dst4  (lb:0), mss_dst5  (lb:0)   ! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst4  (lb:0), &! mass of dust species 4 in snow  (col,lyr) [kg]
+        mss_dst5  (lb:0)   ! mass of dust species 5 in snow  (col,lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 
 !-------------------------- Local Variables ----------------------------

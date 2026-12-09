@@ -100,7 +100,7 @@ PROGRAM CoLM
    USE MOD_SnowSnicar, only: SnowAge_init, SnowOptics_init
 #endif
    USE MOD_Aerosol, only: AerosolDepInit, AerosolDepReadin
-   USE MOD_SnicarData !+CAW
+   USE MOD_SnicarData
    USE MOD_Emissivity, only: EmissivityInit, EmissivityReadin
 
    USE MOD_ParameterOptimization
@@ -319,7 +319,7 @@ PROGRAM CoLM
 
       ! Read in SNICAR optical and aging parameters
       IF (DEF_USE_SNICAR) THEN
-         CALL SnowOptics_init( DEF_file_snowoptics, DEF_file_icephyprop ) ! SNICAR optical parameters +CAW
+         CALL SnowOptics_init( DEF_file_snowoptics, DEF_file_icephyprop ) ! SNICAR optical parameters
          CALL SnowAge_init( DEF_file_snowaging )     ! SNICAR aging   parameters
       ENDIF
 
@@ -368,7 +368,7 @@ PROGRAM CoLM
       ENDIF
 
       ! Initialize GrIS bare ice physical properties data
-      IF (DEF_GrIS_Readin) THEN    !+CAW
+      IF (DEF_GrIS_Readin) THEN
          CALL init_snicar_data_monthly ()
       ENDIF
 
@@ -469,7 +469,8 @@ PROGRAM CoLM
          ENDIF
 
          ! Read in GrIS bare ice physical properties data
-         IF (DEF_GrIS_Readin) THEN   !+CAW
+         IF (DEF_GrIS_Readin) THEN
+            !TODO@shuyang: to check IF we need to read at each time step
             CALL update_snicar_data_monthly (jdate)
          ENDIF
 
