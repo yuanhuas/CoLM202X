@@ -588,12 +588,12 @@ MODULE MOD_Vars_TimeVariables
    real(r8), allocatable :: cellV            (:) ! snow algae cell concentration [cells L-1]
    real(r8), allocatable :: bioV             (:) ! snow algae biomass concentration [uL L-1]
    real(r8), allocatable :: ocV              (:) ! snow algae organic carbon concentration [mg L-1]
-   real(r8), allocatable :: growth_period    (:) ! snow algae growth duration [hour]
+   real(r8), allocatable :: growth_period    (:) ! cumulative growth period for snow algae [hour]
    real(r8), allocatable :: t_snowtop        (:) ! top snow-layer temperature [K]
 
    real(r8), allocatable :: cellA_ice        (:) ! ice algae cell number per unit area [cells m-2]
-   real(r8), allocatable :: growth_period_ice(:) ! ice algae growth duration [hour]
-   real(r8), allocatable :: pg_snow          (:) ! snow algae production rate [kg/(m2 s)]
+   real(r8), allocatable :: growth_period_ice(:) ! cumulative growth period for ice algae [hour]
+   real(r8), allocatable :: pg_snow          (:) ! snowfall onto ground including canopy runoff [kg/(m2 s)]
 
    real(r8), allocatable :: trad          (:) ! radiative temperature of surface [K]
    real(r8), allocatable :: tref          (:) ! 2 m height air temperature [kelvin]
