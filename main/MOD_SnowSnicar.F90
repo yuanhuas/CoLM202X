@@ -1465,7 +1465,7 @@ CONTAINS
        real(r8), parameter :: &
        refindx = 1.310_r8 , & ! refractive index of sea ice (water also)
        cp063   = 0.063_r8 , & ! diffuse fresnel reflectivity from above
-       cp455   = 0.455_r8      ! diffuse fresnel reflectivity from below
+       cp455   = 0.455_r8      ! diffuse fresnel reflectivity from belowmu0n
    ! parameters for FL - END
 
    ! Gaussian integration angle and coefficients
