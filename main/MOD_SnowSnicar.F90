@@ -139,8 +139,8 @@ MODULE MOD_SnowSnicar
    real(r8), allocatable :: ss_alb_snw_drc     (:,:) ! (idx_Mie_snw_mx,numrad_snw);
    real(r8), allocatable :: asm_prm_snw_drc    (:,:) ! (idx_Mie_snw_mx,numrad_snw);
    real(r8), allocatable :: ext_cff_mss_snw_drc(:,:) ! (idx_Mie_snw_mx,numrad_snw);
-   real(r8), allocatable :: sca_cff_vlm_airbbl(:,:)  ! air-bubble scattering coefficient (radius,band)
-   real(r8), allocatable :: asm_prm_airbbl(:,:)      ! air-bubble asymmetry parameter (radius,band)
+   real(r8), allocatable :: sca_cff_vlm_airbbl(:,:)
+   real(r8), allocatable :: asm_prm_airbbl(:,:)
 
 !   integer,  parameter :: num_mons = 324
 !   integer,  parameter :: num_lats = 360
@@ -1216,13 +1216,13 @@ CONTAINS
      real(r8) , intent(out) :: albout         ( 1:numrad )     ! snow albedo, averaged into 2 bands (=0 IF no sun or no snow) (col,bnd) [frc]
      real(r8) , intent(out) :: flx_abs        ( maxsnl+1:1 , 1:numrad ) ! absorbed flux in each layer per unit flux incident (col, lyr, bnd)
 
-     integer  , intent(in)  :: idate(3)          ! current date: year, Julian day, second of day
-     integer  , intent(in)  :: patchtype         ! land patch type (0=soil, 1=urban, 2=wetland, 3=land ice, 4=deep lake)
-     integer  , intent(out) :: lnd_ice_flg       ! flag for SNICAR-ADv4 land-ice calculations
-     real(r8) , intent(inout)  :: bbl_eff_rad(3)   ! effective air-bubble radii within the ice
+     integer  , intent(in)  :: idate(3)
+     integer  , intent(in)  :: patchtype  ! land patch type (0=soil, 1=urban or built-up, 2=wetland, 3=land ice, 4=deep lake)
+     integer  , intent(out) :: lnd_ice_flg
+     real(r8) , intent(inout)  :: bbl_eff_rad(3)   ! effective airbubble radii within the ice
      real(r8) , intent(inout)  :: ice_density(3)   ! ice density
      real(r8) , intent(inout)  :: lnd_ice_bc(3)    ! equivalent BC
-     real(r8) , intent(out) :: bare_ice_albout( 1:numrad ) ! bare-ice albedo in two bands (=0 IF no sun or no snow) [frc]
+     real(r8) , intent(out) :: bare_ice_albout( 1:numrad )     ! ICE albedo, averaged into 2 bands (=0 IF no sun or no snow) (col,bnd) [frc]
 
      real(r8) , intent(in) :: cellA_snow, cellA_ice, snowdp
 
@@ -1252,17 +1252,17 @@ CONTAINS
      real(r8):: asm_prm_aer_lcl(sno_nbr_aer)              ! asymmetry parameter of aerosol species (aer_nbr) [frc]
      real(r8):: ext_cff_mss_aer_lcl(sno_nbr_aer)          ! mass extinction coefficient of aerosol species (aer_nbr) [m2/kg]
 
-     real(r8):: sca_cff_vlm_airbbl_lcl(maxsnl+1:nlevice) ! air-bubble scattering coefficient (lyr)
-     real(r8):: abs_cff_mss_ice_lcl(maxsnl+1:nlevice)    ! ice mass absorption coefficient (lyr)
-     real(r8):: vlm_frac_air(maxsnl+1:nlevice)           ! air volume fraction in ice (lyr)
-     real(r8):: abs_cff_mss_ice(1:numrad_snw)            ! spectral ice mass absorption coefficient
-     real(r8):: refindx_re(1:numrad_snw)                 ! real part of the spectral ice refractive index
-     real(r8):: refindx_im(1:numrad_snw)                 ! imaginary part of the spectral ice refractive index
-     real(r8):: dif_a(1:numrad_snw)                      ! diffuse Fresnel reflectivity from above
-     real(r8):: dif_b(1:numrad_snw)                      ! diffuse Fresnel reflectivity from below
+     real(r8):: sca_cff_vlm_airbbl_lcl(maxsnl+1:nlevice)! single-scatter albedo of air bbls (lyr) [frc]
+     real(r8):: abs_cff_mss_ice_lcl(maxsnl+1:nlevice)
+     real(r8):: vlm_frac_air(maxsnl+1:nlevice)
+     real(r8):: abs_cff_mss_ice(1:numrad_snw)
+     real(r8):: refindx_re(1:numrad_snw)
+     real(r8):: refindx_im(1:numrad_snw)
+     real(r8):: dif_a(1:numrad_snw)
+     real(r8):: dif_b(1:numrad_snw)
      real(r8):: rhos                                     ! snow / ice density [kg m-3]
-     real(r8):: h2osoi_ice_lcl(maxsnl+1:nlevice)         ! ice mass [kg/m2]
-     real(r8):: h2osoi_liq_lcl(maxsnl+1:nlevice)         ! liquid water mass [kg/m2]
+     real(r8):: h2osoi_ice_lcl(maxsnl+1:nlevice)       ! liquid water mass [kg/m2]
+     real(r8):: h2osoi_liq_lcl(maxsnl+1:nlevice)       ! liquid water mass [kg/m2]
      real(r8):: temp2
      real(r8):: temp1
      real(r8):: nreal
@@ -1324,8 +1324,8 @@ CONTAINS
    integer :: m                                   ! secondary layer index [idx]
    integer :: nint_snw_rds_min                    ! nearest integer value of snw_rds_min
    integer :: nint_snw_rds_max                   ! nearest integer value of snw_rds_max
-   integer :: kfrsnl                             ! index of the first ice layer
-   integer :: lyr_typ(maxsnl+1:nlevice)          ! 1=snow layer, 2=ice layer
+   integer :: kfrsnl                             ! indicates the first ice layer = 1
+   integer :: lyr_typ(maxsnl+1:nlevice)        ! 1= snow layer, 2 = ice layer
    integer :: lnd_ice
 
    real(r8):: F_abs(maxsnl+1:nlevice)                   ! net absorbed radiative energy (lyr) [W/m^2]
@@ -1367,9 +1367,9 @@ CONTAINS
    integer :: atm_type_index  ! index for atmospheric type
    integer :: slr_zen         ! integer value of solar zenith angle
 
-   real(r8):: calday                             ! calendar day
+   real(r8):: calday                             ! calendar day for nstep
    integer :: yr, mon, day, mday, aindex(2), caldaym(13)
-   real(r8):: calday_curr                        ! current Julian day for monthly ice-property interpolation
+   real(r8):: calday_curr                        ! calendar day for nstep
    real(r8):: wt1                                ! weighting scheme for ice density
    real(r8):: wt2                                ! weighting scheme for ice density
    real(r8):: ice_density_wgted
@@ -1465,7 +1465,7 @@ CONTAINS
        real(r8), parameter :: &
        refindx = 1.310_r8 , & ! refractive index of sea ice (water also)
        cp063   = 0.063_r8 , & ! diffuse fresnel reflectivity from above
-       cp455   = 0.455_r8      ! diffuse fresnel reflectivity from below
+       cp455   = 0.455_r8      ! diffuse fresnel reflectivity from belowmu0n
    ! parameters for FL - END
 
    ! Gaussian integration angle and coefficients
@@ -1751,7 +1751,7 @@ CONTAINS
          ENDIF
       ENDIF
 
-      ! Spectral mass absorption coefficients of ice
+      ! absorb coe mass ice
       !abs_cff_mss_ice(1:5)     & ! gaussian angles (radians)
       !  = (/ 0.0001_r8,  0.0046_r8, &
       !       0.0292_r8,  0.7214_r8, &
@@ -2016,7 +2016,7 @@ CONTAINS
             IF (flg_slr_in == 1) THEN
                DO i=snl_top,snl_btm,1
                   IF (i<kfrsnl) THEN
-                     lyr_typ(i) = 1 ! snow layer
+                     lyr_typ(i) = 1 ! indicates an ice layer
                      rds_idx = snw_rds_lcl(i) - snw_rds_min_tbl + 1
                      ! snow optical properties (direct radiation)
                      ss_alb_snw_lcl(i)      = ss_alb_snw_drc(rds_idx,bnd_idx)
@@ -2024,7 +2024,7 @@ CONTAINS
                      ext_cff_mss_snw_lcl(i) = ext_cff_mss_snw_drc(rds_idx,bnd_idx)
                   ELSE
                      !write(iulog,*) "CAW c",c_idx,"bnd",bnd_idx,"layer",i,"rhos=",rhos
-                     lyr_typ(i) = 2 ! ice layer
+                     lyr_typ(i) = 2 ! indicates an ice layer
                      rds_idx = snw_rds_lcl(i) - snw_rds_min_tbl + 1
                      ! ice optical properties (direct radiation)
                      sca_cff_vlm_airbbl_lcl(i) = sca_cff_vlm_airbbl(rds_idx,bnd_idx)
@@ -2049,9 +2049,9 @@ CONTAINS
                   ELSE
                      !rhos = (h2osoi_liq_lcl(i)+h2osoi_ice_lcl(i)) / dz_lcl(i)
                      !write(iulog,*) "CAW c",c_idx,"bnd",bnd_idx,"layer",i,"rhos=",rhos
-                     lyr_typ(i) = 2 ! ice layer
+                     lyr_typ(i) = 2 ! indicates an ice layer
                      rds_idx = snw_rds_lcl(i) - snw_rds_min_tbl + 1
-                     ! ice optical properties (diffuse radiation)
+                     ! ice optical properties (direct radiation)
                      sca_cff_vlm_airbbl_lcl(i) = sca_cff_vlm_airbbl(rds_idx,bnd_idx)
                      asm_prm_snw_lcl(i)        = asm_prm_airbbl(rds_idx,bnd_idx)
                      abs_cff_mss_ice_lcl(i)    = abs_cff_mss_ice(bnd_idx)
@@ -3978,7 +3978,6 @@ CONTAINS
       CALL ncio_read_bcast_serial (fsnowoptics, 'ext_cff_mss_ice_drc', ext_cff_mss_snw_drc)
 
 
-      ! Air-bubble optical properties for SNICAR-ADv4 land-ice calculations:
       CALL ncio_read_bcast_serial (ficephyprop, 'sca_cff_vlm_airbbl', sca_cff_vlm_airbbl)
       CALL ncio_read_bcast_serial (ficephyprop, 'asm_prm_airbbl', asm_prm_airbbl)
 
