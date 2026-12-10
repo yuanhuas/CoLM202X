@@ -1252,7 +1252,7 @@ CONTAINS
      real(r8):: asm_prm_aer_lcl(sno_nbr_aer)              ! asymmetry parameter of aerosol species (aer_nbr) [frc]
      real(r8):: ext_cff_mss_aer_lcl(sno_nbr_aer)          ! mass extinction coefficient of aerosol species (aer_nbr) [m2/kg]
 
-     real(r8):: sca_cff_vlm_airbbl_lcl(maxsnl+1:nlevice)! single-scatter albedo of air bbls (lyr) [frc]
+     real(r8):: sca_cff_vlm_airbbl_lcl(maxsnl+1:nlevice)! air-bubble scattering coefficient (lyr)
      real(r8):: abs_cff_mss_ice_lcl(maxsnl+1:nlevice)
      real(r8):: vlm_frac_air(maxsnl+1:nlevice)
      real(r8):: abs_cff_mss_ice(1:numrad_snw)
@@ -1261,7 +1261,7 @@ CONTAINS
      real(r8):: dif_a(1:numrad_snw)
      real(r8):: dif_b(1:numrad_snw)
      real(r8):: rhos                                     ! snow / ice density [kg m-3]
-     real(r8):: h2osoi_ice_lcl(maxsnl+1:nlevice)       ! liquid water mass [kg/m2]
+     real(r8):: h2osoi_ice_lcl(maxsnl+1:nlevice)       ! ice mass [kg/m2]
      real(r8):: h2osoi_liq_lcl(maxsnl+1:nlevice)       ! liquid water mass [kg/m2]
      real(r8):: temp2
      real(r8):: temp1
@@ -1324,7 +1324,7 @@ CONTAINS
    integer :: m                                   ! secondary layer index [idx]
    integer :: nint_snw_rds_min                    ! nearest integer value of snw_rds_min
    integer :: nint_snw_rds_max                   ! nearest integer value of snw_rds_max
-   integer :: kfrsnl                             ! indicates the first ice layer = 1
+   integer :: kfrsnl                             ! index of the first ice layer
    integer :: lyr_typ(maxsnl+1:nlevice)        ! 1= snow layer, 2 = ice layer
    integer :: lnd_ice
 
@@ -1465,7 +1465,7 @@ CONTAINS
        real(r8), parameter :: &
        refindx = 1.310_r8 , & ! refractive index of sea ice (water also)
        cp063   = 0.063_r8 , & ! diffuse fresnel reflectivity from above
-       cp455   = 0.455_r8      ! diffuse fresnel reflectivity from belowmu0n
+       cp455   = 0.455_r8      ! diffuse fresnel reflectivity from below
    ! parameters for FL - END
 
    ! Gaussian integration angle and coefficients
@@ -1751,7 +1751,7 @@ CONTAINS
          ENDIF
       ENDIF
 
-      ! absorb coe mass ice
+      ! Spectral mass absorption coefficients of ice
       !abs_cff_mss_ice(1:5)     & ! gaussian angles (radians)
       !  = (/ 0.0001_r8,  0.0046_r8, &
       !       0.0292_r8,  0.7214_r8, &
@@ -2016,7 +2016,7 @@ CONTAINS
             IF (flg_slr_in == 1) THEN
                DO i=snl_top,snl_btm,1
                   IF (i<kfrsnl) THEN
-                     lyr_typ(i) = 1 ! indicates an ice layer
+                     lyr_typ(i) = 1 ! snow layer
                      rds_idx = snw_rds_lcl(i) - snw_rds_min_tbl + 1
                      ! snow optical properties (direct radiation)
                      ss_alb_snw_lcl(i)      = ss_alb_snw_drc(rds_idx,bnd_idx)
@@ -2051,7 +2051,7 @@ CONTAINS
                      !write(iulog,*) "CAW c",c_idx,"bnd",bnd_idx,"layer",i,"rhos=",rhos
                      lyr_typ(i) = 2 ! indicates an ice layer
                      rds_idx = snw_rds_lcl(i) - snw_rds_min_tbl + 1
-                     ! ice optical properties (direct radiation)
+                     ! ice optical properties (diffuse radiation)
                      sca_cff_vlm_airbbl_lcl(i) = sca_cff_vlm_airbbl(rds_idx,bnd_idx)
                      asm_prm_snw_lcl(i)        = asm_prm_airbbl(rds_idx,bnd_idx)
                      abs_cff_mss_ice_lcl(i)    = abs_cff_mss_ice(bnd_idx)
