@@ -1003,7 +1003,7 @@ CONTAINS
                       ! SNICAR
                       forc_aer    ,&
                       mss_bcpho   ,mss_bcphi   ,mss_ocpho ,mss_ocphi ,&
-                      mss_dst1    ,mss_dst2    ,mss_dst3  ,mss_dst4, mss_dst5 )
+                      mss_dst1    ,mss_dst2    ,mss_dst3  ,mss_dst4, mss_dst5, snw_rds )
 
 !=======================================================================
    USE MOD_Precision
@@ -1033,6 +1033,8 @@ CONTAINS
    ! flag for: melting=1, freezing=2, nothing happened=0
    integer, intent(in) :: imelt(maxsnl+1:nl_ice)
    integer, intent(inout) :: snl       ! lower bound of array
+
+   real(r8), intent(inout) :: snw_rds(maxsnl+1:0) ! effective grain radius [microns]
 
    real(r8), intent(inout) :: &
        z_icesno   (maxsnl+1:nl_ice) , &! layer depth (m)
@@ -1114,7 +1116,8 @@ CONTAINS
                          z_icesno(lb:1),dz_icesno(lb:1),zi_icesno(lb-1:1),&
                          wliq_icesno(lb:1),wice_icesno(lb:1),t_icesno(lb:1),scv,snowdp,&
                          mss_bcpho(lb:0), mss_bcphi(lb:0), mss_ocpho(lb:0), mss_ocphi(lb:0),&
-                         mss_dst1(lb:0), mss_dst2(lb:0), mss_dst3(lb:0), mss_dst4(lb:0), mss_dst5(lb:0) )
+                         mss_dst1(lb:0), mss_dst2(lb:0), mss_dst3(lb:0), mss_dst4(lb:0), mss_dst5(lb:0),&
+                         snw_rds(lb:0) )
 
          ! Divide thick snow elements
          IF(snl<0) &
@@ -1122,7 +1125,8 @@ CONTAINS
                          z_icesno(lb:0),dz_icesno(lb:0),zi_icesno(lb-1:0),&
                          wliq_icesno(lb:0),wice_icesno(lb:0),t_icesno(lb:0),&
                          mss_bcpho(lb:0), mss_bcphi(lb:0), mss_ocpho(lb:0), mss_ocphi(lb:0),&
-                         mss_dst1(lb:0), mss_dst2(lb:0), mss_dst3(lb:0), mss_dst4(lb:0), mss_dst5(lb:0) )
+                         mss_dst1(lb:0), mss_dst2(lb:0), mss_dst3(lb:0), mss_dst4(lb:0), mss_dst5(lb:0),&
+                         snw_rds(lb:0) )
       ENDIF
 
       IF (snl > maxsnl) THEN

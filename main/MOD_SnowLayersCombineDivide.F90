@@ -16,7 +16,7 @@ MODULE MOD_SnowLayersCombineDivide
 
 
 ! PRIVATE MEMBER FUNCTIONS:
-   PRIVATE :: combo
+   PRIVATE :: combo, transferred_snow_radius
    PRIVATE :: winddriftcompaction
 
 
@@ -698,7 +698,12 @@ CONTAINS
 
 ! Aerosol Fluxes (Jan. 07, 2023)
               mss_bcpho, mss_bcphi, mss_ocpho, mss_ocphi,&
-              mss_dst1 , mss_dst2 , mss_dst3 , mss_dst4, mss_dst5 )
+              mss_dst1 , mss_dst2 , mss_dst3 , mss_dst4, mss_dst5,&
+
+! Snow grain radius: remapped through combine/divide following CLM5
+! (SnowHydrologyMod.F90: mass-weighted merge; inherited on split).
+! Soil, glacier and lake snow pass the radius for remapping.
+              snw_rds )
 ! Aerosol Fluxes (Jan. 07, 2023)
 
 
@@ -743,6 +748,9 @@ CONTAINS
         mss_dst5  (lb:0)   ! mass of dust species 5 in snow  (col,lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 
+! Soil, glacier and lake snow pass the radius for remapping.
+   real(r8), INTENT(inout), optional :: snw_rds (lb:0) ! effective grain radius [microns]
+
 !-------------------------- Local Variables ----------------------------
    real(r8) :: drr          ! thickness of the combined [m]
    real(r8) :: dzmin(5)     ! minimum of snow layer 1 (top) to msn0 (bottom)
@@ -782,6 +790,9 @@ CONTAINS
             ENDIF
 !Aerosol Fluxes (January 07, 2023)
 
+! NOTE (following CLM5 SnowHydrologyMod): when a thin layer is eliminated
+! into the underlying neighbor, the neighbor's snw_rds is NOT adjusted;
+! the eliminated layer's mass is small, so the effect is minor.
 
 ! shift all elements above this down one.
             IF(j > snl+1 .and. snl < -1)THEN
@@ -802,6 +813,7 @@ CONTAINS
                   mss_dst4 (i) = mss_dst4 (i-1)
                   mss_dst5 (i) = mss_dst5 (i-1)
 !Aerosol Fluxes (January 07, 2023)
+                  IF (present(snw_rds)) snw_rds(i) = snw_rds(i-1)
                ENDDO
             ENDIF
 
@@ -901,6 +913,15 @@ CONTAINS
                      j = i
                      l = neibor
                   ENDIF
+
+! mass-weighted combination of effective grain radius (CLM5 SnowHydrologyMod;
+! placed before combo so layer j's mass is still its pre-merge value)
+                  IF (present(snw_rds)) THEN
+                     snw_rds(j) = ( snw_rds(j)*(wliq_soisno(j)+wice_soisno(j)) &
+                                  + snw_rds(l)*(wliq_soisno(l)+wice_soisno(l)) ) &
+                                / ( wliq_soisno(j)+wice_soisno(j)+wliq_soisno(l)+wice_soisno(l) )
+                  ENDIF
+
                   CALL combo ( dz_soisno(j), wliq_soisno(j), wice_soisno(j), t_soisno(j),&
                                dz_soisno(l), wliq_soisno(l), wice_soisno(l), t_soisno(l) )
 
@@ -937,6 +958,7 @@ CONTAINS
                         mss_dst4 (k) = mss_dst4 (k-1)
                         mss_dst5 (k) = mss_dst5 (k-1)
 !Aerosol Fluxes (January 07, 2023)
+                        IF (present(snw_rds)) snw_rds(k) = snw_rds(k-1)
                      ENDDO
                   ENDIF
 
@@ -969,12 +991,27 @@ CONTAINS
 !-----------------------------------------------------------------------
 
 
+! Mix only the excess mass from the layer above into the receiving layer.
+   PURE real(r8) FUNCTION transferred_snow_radius(r_lower, r_upper, m_lower, m_excess) RESULT(radius)
+      USE MOD_SnowSnicar, only: snw_rds_min, snw_rds_max
+      IMPLICIT NONE
+      real(r8), intent(in) :: r_lower, r_upper, m_lower, m_excess
+
+      radius = (r_lower*m_lower + r_upper*m_excess) / (m_lower + m_excess)
+      radius = max(snw_rds_min, min(snw_rds_max, radius))
+   END FUNCTION transferred_snow_radius
+
+
    SUBROUTINE SnowLayersDivide_snicar (lb,snl,z_soisno,dz_soisno,zi_soisno,&
                                        wliq_soisno,wice_soisno,t_soisno,&
 
 ! Aerosol Fluxes (Jan. 07, 2023)
                                        mss_bcpho, mss_bcphi, mss_ocpho, mss_ocphi,&
-                                       mss_dst1 , mss_dst2 , mss_dst3 , mss_dst4, mss_dst5 )
+                                       mss_dst1 , mss_dst2 , mss_dst3 , mss_dst4, mss_dst5,&
+
+! Snow grain radius: remapped through combine/divide following CLM5
+! (SnowHydrologyMod.F90).
+                                       snw_rds )
 ! Aerosol Fluxes (Jan. 07, 2023)
 
 
@@ -1013,6 +1050,9 @@ CONTAINS
         mss_dst5  (lb:0)   ! mass of dust species 5 in snow  (col,lyr) [kg]
 ! Aerosol Fluxes (Jan. 07, 2023)
 
+! Soil, glacier and lake snow pass the radius for remapping.
+   real(r8), INTENT(inout), optional :: snw_rds (lb:0) ! effective grain radius [microns]
+
 !-------------------------- Local Variables ----------------------------
 
 ! numbering from 1 (surface) msno (bottom)
@@ -1021,6 +1061,7 @@ CONTAINS
    real(r8) :: swice(5) ! Partial volume of ice [m3/m3]
    real(r8) :: swliq(5) ! Partial volume of liquid water [m3/m3]
    real(r8) :: tsno(5)  ! Node temperature [K]
+   real(r8) :: rds(5)   ! effective grain radius [microns]
 
    integer k            ! number of DO looping
    integer msno         ! number of snow layer 1 (top) to msno (bottom)
@@ -1034,6 +1075,7 @@ CONTAINS
 
 !-----------------------------------------------------------------------
 
+      rds = 0._r8
       msno = abs(snl)
       DO k = 1, msno
          dzsno(k) = dz_soisno  (k + snl)
@@ -1052,6 +1094,7 @@ CONTAINS
          mss_aerosol(k, 8) = mss_dst4 (k+snl)
          mss_aerosol(k, 9) = mss_dst5 (k+snl)
 !Aerosol Fluxes (January 07, 2023)
+         IF (present(snw_rds)) rds(k) = snw_rds(k+snl)
 
       ENDDO
 
@@ -1074,6 +1117,7 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
             tsno(2)  = tsno(1)
+            rds(2)   = rds(1)   ! both daughters inherit the parent's grain radius
 
 !           write(6,*)'Subdivided Top Node into two layer (1/2)'
          ENDIF
@@ -1097,6 +1141,11 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
             dzsno(1) = 0.02
+
+! mass-weighted merge of the dumped excess into the layer below (CLM5)
+            IF (present(snw_rds)) THEN
+               rds(2) = transferred_snow_radius(rds(2), rds(1), swice(2)+swliq(2), zwice+zwliq)
+            ENDIF
 
             CALL combo(dzsno(2),swliq(2),swice(2),tsno(2), &
                        drr,zwliq,zwice,tsno(1))
@@ -1126,6 +1175,7 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
                tsno(3)  = tsno(2)
+               rds(3)   = rds(2)   ! both daughters inherit the parent's grain radius
             ENDIF
          ENDIF
       ENDIF
@@ -1148,6 +1198,11 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
             dzsno(2) = 0.05
+
+! mass-weighted merge of the dumped excess into the layer below (CLM5)
+            IF (present(snw_rds)) THEN
+               rds(3) = transferred_snow_radius(rds(3), rds(2), swice(3)+swliq(3), zwice+zwliq)
+            ENDIF
 
             CALL combo(dzsno(3),swliq(3),swice(3),tsno(3), &
                        drr,     zwliq,   zwice,   tsno(2))
@@ -1177,6 +1232,7 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
                tsno(4)  = tsno(3)
+               rds(4)   = rds(3)   ! both daughters inherit the parent's grain radius
 
             ENDIF
          ENDIF
@@ -1200,6 +1256,11 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
             dzsno(3) = 0.11
+
+! mass-weighted merge of the dumped excess into the layer below (CLM5)
+            IF (present(snw_rds)) THEN
+               rds(4) = transferred_snow_radius(rds(4), rds(3), swice(4)+swliq(4), zwice+zwliq)
+            ENDIF
 
             CALL combo(dzsno(4),swliq(4),swice(4),tsno(4), &
                        drr,     zwliq,   zwice,   tsno(3))
@@ -1229,6 +1290,7 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
                tsno(5)  = tsno(4)
+               rds(5)   = rds(4)   ! both daughters inherit the parent's grain radius
 
             ENDIF
          ENDIF
@@ -1252,6 +1314,11 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
             dzsno(4) = 0.23
+
+! mass-weighted merge of the dumped excess into the layer below (CLM5)
+            IF (present(snw_rds)) THEN
+               rds(5) = transferred_snow_radius(rds(5), rds(4), swice(5)+swliq(5), zwice+zwliq)
+            ENDIF
 
             CALL combo(dzsno(5),swliq(5),swice(5),tsno(5), &
                        drr,     zwliq,   zwice,   tsno(4))
@@ -1285,6 +1352,7 @@ CONTAINS
 !Aerosol Fluxes (January 07, 2023)
 
          t_soisno(k)  = tsno (k - snl)
+         IF (present(snw_rds)) snw_rds(k) = rds(k - snl)
 
       ENDDO
 
