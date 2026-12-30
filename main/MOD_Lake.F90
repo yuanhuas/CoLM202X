@@ -1568,7 +1568,7 @@ CONTAINS
              mss_bcpho   , mss_bcphi   , mss_ocpho , mss_ocphi    ,&
              mss_dst1    , mss_dst2    , mss_dst3  , mss_dst4, mss_dst5     ,&
 ! END SNICAR model variables
-             urban_call  )
+             urban_call, snw_rds )
 
 !-----------------------------------------------------------------------------------------------
 !  Calculation of Lake Hydrology. Lake water mass is kept constant. The
@@ -1646,6 +1646,7 @@ CONTAINS
 ! Aerosol Fluxes (Jan. 07, 2023 by Yongjiu Dai)
    real(r8), intent(in) :: forc_aer ( 16 )  ! aerosol deposition from atmosphere model (grd,aer) [kg m-1 s-1]  (dust05: 14->16)
 
+   real(r8), optional, intent(inout) :: snw_rds(maxsnl+1:0) ! snow grain radius [microns]
    logical, optional, intent(in) :: urban_call   ! whether it is a urban CALL
 
    real(r8), intent(inout) :: &
@@ -1716,13 +1717,14 @@ CONTAINS
          lb = maxsnl + 1
          IF (DEF_USE_SNICAR .and. .not. present(urban_call)) THEN
             CALL snowlayerscombine_SNICAR (lb, snl,&
-                                 z_soisno(lb:1),dz_soisno(lb:1),zi_soisno(lb-1:0),&
+                                 z_soisno(lb:1),dz_soisno(lb:1),zi_soisno(lb-1:1),&
                                  wliq_soisno(lb:1),wice_soisno(lb:1), t_soisno(lb:1),scv,snowdp, &
                                  mss_bcpho(lb:0), mss_bcphi(lb:0), mss_ocpho(lb:0), mss_ocphi(lb:0),&
-                                 mss_dst1(lb:0),  mss_dst2(lb:0),  mss_dst3(lb:0),  mss_dst4(lb:0), mss_dst5(lb:0))
+                                 mss_dst1(lb:0),  mss_dst2(lb:0),  mss_dst3(lb:0),  mss_dst4(lb:0), mss_dst5(lb:0),&
+                                 snw_rds)
          ELSE
             CALL snowlayerscombine (lb, snl,&
-                                 z_soisno(lb:1),dz_soisno(lb:1),zi_soisno(lb-1:0),&
+                                 z_soisno(lb:1),dz_soisno(lb:1),zi_soisno(lb-1:1),&
                                  wliq_soisno(lb:1),wice_soisno(lb:1),&
                                  t_soisno(lb:1),scv,snowdp)
          ENDIF
@@ -1733,7 +1735,8 @@ CONTAINS
                CALL snowlayersdivide_SNICAR (lb,snl,z_soisno(lb:0),dz_soisno(lb:0),zi_soisno(lb-1:0),&
                                  wliq_soisno(lb:0),wice_soisno(lb:0),t_soisno(lb:0)     ,&
                                  mss_bcpho(lb:0), mss_bcphi(lb:0), mss_ocpho(lb:0), mss_ocphi(lb:0),&
-                                 mss_dst1(lb:0),  mss_dst2(lb:0),  mss_dst3(lb:0),  mss_dst4(lb:0), mss_dst5(lb:0) )
+                                 mss_dst1(lb:0),  mss_dst2(lb:0),  mss_dst3(lb:0),  mss_dst4(lb:0), mss_dst5(lb:0),&
+                                 snw_rds)
             ELSE
                CALL snowlayersdivide (lb,snl,z_soisno(lb:0),dz_soisno(lb:0),zi_soisno(lb-1:0),&
                                  wliq_soisno(lb:0),wice_soisno(lb:0),t_soisno(lb:0))

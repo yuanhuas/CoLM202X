@@ -997,7 +997,8 @@ SUBROUTINE CoLMMAIN ( &
                             z_soisno(lb:1),dz_soisno(lb:1),zi_soisno(lb-1:1),&
                             wliq_soisno(lb:1),wice_soisno(lb:1),t_soisno(lb:1),scv,snowdp,&
                             mss_bcpho(lb:0), mss_bcphi(lb:0), mss_ocpho(lb:0), mss_ocphi(lb:0),&
-                            mss_dst1(lb:0), mss_dst2(lb:0), mss_dst3(lb:0), mss_dst4(lb:0), mss_dst5(lb:0) )
+                            mss_dst1(lb:0), mss_dst2(lb:0), mss_dst3(lb:0), mss_dst4(lb:0), mss_dst5(lb:0),&
+                            snw_rds(lb:0) )
             ELSE
                CALL snowlayerscombine (lb,snl,&
                             z_soisno(lb:1),dz_soisno(lb:1),zi_soisno(lb-1:1),&
@@ -1011,7 +1012,8 @@ SUBROUTINE CoLMMAIN ( &
                             z_soisno(lb:0),dz_soisno(lb:0),zi_soisno(lb-1:0),&
                             wliq_soisno(lb:0),wice_soisno(lb:0),t_soisno(lb:0),&
                             mss_bcpho(lb:0),mss_bcphi(lb:0),mss_ocpho(lb:0),mss_ocphi(lb:0),&
-                            mss_dst1(lb:0),mss_dst2(lb:0),mss_dst3(lb:0),mss_dst4(lb:0),mss_dst5(lb:0) )
+                            mss_dst1(lb:0),mss_dst2(lb:0),mss_dst3(lb:0),mss_dst4(lb:0),mss_dst5(lb:0),&
+                            snw_rds(lb:0) )
                ELSE
                   CALL snowlayersdivide (lb,snl,&
                             z_soisno(lb:0),dz_soisno(lb:0),zi_soisno(lb-1:0),&
@@ -1214,7 +1216,7 @@ SUBROUTINE CoLMMAIN ( &
                       ! SNICAR
                       forc_aer    ,&
                       mss_bcpho   ,mss_bcphi   ,mss_ocpho  ,mss_ocphi   ,&
-                      mss_dst1    ,mss_dst2    ,mss_dst3   ,mss_dst4     ,mss_dst5     )
+                      mss_dst1    ,mss_dst2    ,mss_dst3   ,mss_dst4     ,mss_dst5     ,snw_rds )
          ELSE
             CALL GLACIER_WATER (   nl_soil     ,maxsnl     ,deltim      ,&
                       z_soisno    ,dz_soisno   ,zi_soisno  ,t_soisno    ,&
@@ -1395,7 +1397,8 @@ SUBROUTINE CoLMMAIN ( &
               ! SNICAR model variables
               forc_aer     ,&
               mss_bcpho    ,mss_bcphi    ,mss_ocpho       ,mss_ocphi       ,&
-              mss_dst1     ,mss_dst2     ,mss_dst3        ,mss_dst4        ,mss_dst5         )
+              mss_dst1     ,mss_dst2     ,mss_dst3        ,mss_dst4        ,mss_dst5         ,&
+              snw_rds=snw_rds )
 
 #else
          CALL external_lake( &
